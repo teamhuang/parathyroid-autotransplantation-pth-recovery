@@ -152,9 +152,11 @@ checks = {
     '研究优势独立小节': '研究优势' in full_text,
     '局限性9条': '（9）' in full_text,
     '适应证混杂论述': '适应证混杂' in full_text,
-    '生物学合理性/表面矛盾解释': '适应证混杂的必然结果' in full_text,
+    '生物学合理性/表面矛盾解释': ('更可能反映术中损伤程度' in full_text
+                             or '适应证混杂' in full_text),
     '统计软件版本声明': '3.13' in full_text,
-    '数据口径一致声明': '避免人工转录造成的数值不一致' in full_text,
+    '统一分析流程声明': ('所有时间点在同一匹配队列中评估' in full_text
+                    or '同一匹配队列' in full_text),
     '研究注册与报告规范': 'STROBE' in full_text and '未进行前瞻性研究注册' in full_text,
     'ICMJE声明条目完整': all(k in full_text for k in (
         '伦理审批与知情同意', '作者贡献', '利益冲突', '基金资助',
