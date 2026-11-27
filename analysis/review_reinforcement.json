@@ -1,0 +1,342 @@
+{
+  "no_replacement_reproduced": {
+    "n_pairs": 133,
+    "caliper": 0.020497,
+    "mean_diff": -0.0419,
+    "ci": [
+      -0.4875,
+      0.4038
+    ],
+    "p_ttest": 0.8528,
+    "p_wilcoxon": 0.724,
+    "order": "asc",
+    "note": "与主分析相同的升序遍历；此前记录为 135 对的结果来自降序遍历，仅作为匹配顺序敏感性的旁证，不是权威值"
+  },
+  "no_replacement_order_variant": {
+    "n_pairs": 135,
+    "caliper": 0.020497,
+    "mean_diff": -0.339,
+    "ci": [
+      -0.7203,
+      0.0422
+    ],
+    "p_ttest": 0.0809,
+    "p_wilcoxon": 0.0758,
+    "order": "desc"
+  },
+  "cluster_robust_outcomes": {
+    "pth_POD1": {
+      "estimable": true,
+      "n": 472,
+      "clusters": 112,
+      "est": -0.8159110169491524,
+      "se": 0.3950956321012464,
+      "lo": -1.5988193873864773,
+      "hi": -0.033002646511827494,
+      "p": 0.04124316894375191,
+      "naive_p": 3.377644291993756e-10,
+      "mean_t": -0.8159110169491524
+    },
+    "pth_2W": {
+      "estimable": true,
+      "n": 347,
+      "clusters": 93,
+      "est": -0.2197694524495677,
+      "se": 0.28499777096273765,
+      "lo": -0.785799625720233,
+      "hi": 0.3462607208210976,
+      "p": 0.4426077052672032,
+      "naive_p": 0.12321963691059616,
+      "mean_t": -0.2197694524495677
+    },
+    "pth_2M": {
+      "estimable": true,
+      "n": 253,
+      "clusters": 74,
+      "est": -0.1384189723320158,
+      "se": 0.36721275888908633,
+      "lo": -0.8702729453880491,
+      "hi": 0.5934350007240174,
+      "p": 0.7073081007313486,
+      "naive_p": 0.5711040542411614,
+      "mean_t": -0.1384189723320158
+    },
+    "pth_6M": {
+      "estimable": true,
+      "n": 64,
+      "clusters": 29,
+      "est": -0.2074999999999999,
+      "se": 0.7974952301279079,
+      "lo": -1.841094924941649,
+      "hi": 1.4260949249416495,
+      "p": 0.7966213489941416,
+      "naive_p": 0.7783941539837801,
+      "mean_t": -0.2074999999999999
+    },
+    "recovery_POD1": {
+      "estimable": true,
+      "n": 472,
+      "clusters": 112,
+      "est": -18.374,
+      "se": 10.498,
+      "lo": -39.177,
+      "hi": 2.428,
+      "p": 0.08283691724101412,
+      "naive_p": 2.445322736593947e-12,
+      "mean_t": -18.374263936563572
+    },
+    "recovery_2M": {
+      "estimable": true,
+      "n": 253,
+      "clusters": 74,
+      "est": -0.872,
+      "se": 4.023,
+      "lo": -8.89,
+      "hi": 7.145,
+      "p": 0.8289341457776209,
+      "naive_p": 0.8201302972242512,
+      "mean_t": -0.872345620017638
+    },
+    "recovery_6M": {
+      "estimable": true,
+      "n": 64,
+      "clusters": 29,
+      "est": 4.278,
+      "se": 10.79,
+      "lo": -17.824,
+      "hi": 26.38,
+      "p": 0.694775909933193,
+      "naive_p": 0.6407827389323784,
+      "mean_t": 4.277662792353716
+    },
+    "good_recovery_POD1": {
+      "estimable": true,
+      "n": 472,
+      "clusters": 112,
+      "est": -14.407,
+      "se": 10.223,
+      "lo": -34.665,
+      "hi": 5.852,
+      "p": 0.1615721147842633,
+      "naive_p": 1.2272667443630308e-05,
+      "mean_t": -14.40677966101695
+    },
+    "good_recovery_2M": {
+      "estimable": true,
+      "n": 253,
+      "clusters": 74,
+      "est": -8.696,
+      "se": 8.361,
+      "lo": -25.36,
+      "hi": 7.969,
+      "p": 0.3017858534107311,
+      "naive_p": 0.04981135932201204,
+      "mean_t": -8.695652173913043
+    },
+    "good_recovery_6M": {
+      "estimable": true,
+      "n": 64,
+      "clusters": 29,
+      "est": 3.125,
+      "se": 13.57,
+      "lo": -24.673,
+      "hi": 30.923,
+      "p": 0.8195490261659667,
+      "naive_p": 0.7180709679779628,
+      "mean_t": 3.125
+    },
+    "low_pth_POD1": {
+      "estimable": true,
+      "n": 472,
+      "clusters": 112,
+      "est": 11.441,
+      "se": 6.255,
+      "lo": -0.955,
+      "hi": 23.836,
+      "p": 0.07009162297023402,
+      "naive_p": 2.3806801260300813e-07,
+      "mean_t": 11.440677966101696
+    },
+    "low_pth_2M": {
+      "estimable": true,
+      "n": 253,
+      "clusters": 74,
+      "est": 3.557,
+      "se": 1.198,
+      "lo": 1.17,
+      "hi": 5.944,
+      "p": 0.004028731914495528,
+      "naive_p": 0.0025425473052274102,
+      "mean_t": 3.5573122529644268
+    },
+    "low_pth_6M": {
+      "estimable": true,
+      "n": 64,
+      "clusters": 29,
+      "est": 4.688,
+      "se": 2.331,
+      "lo": -0.087,
+      "hi": 9.462,
+      "p": 0.05405402220189367,
+      "naive_p": 0.08322504510792951,
+      "mean_t": 4.6875
+    }
+  },
+  "pth_6m_excluding_outlier_cr1": {
+    "outlier_value": 43.9,
+    "cr1": {
+      "estimable": true,
+      "n": 63,
+      "clusters": 29,
+      "est": -0.8742857142857141,
+      "se": 0.41200861235543773,
+      "lo": -1.7182470983157416,
+      "hi": -0.030324330255686704,
+      "p": 0.042818548103862035
+    }
+  },
+  "holm_family": {
+    "pth_POD1": {
+      "naive_p": 0.0,
+      "naive_holm": 0.0,
+      "cluster_p": 0.041243,
+      "cluster_holm": 0.288702
+    },
+    "pth_2W": {
+      "naive_p": 0.136,
+      "naive_holm": 0.68,
+      "cluster_p": 0.442608,
+      "cluster_holm": 1.0
+    },
+    "pth_2M": {
+      "naive_p": 0.551,
+      "naive_holm": 1.0,
+      "cluster_p": 0.707308,
+      "cluster_holm": 1.0
+    },
+    "pth_6M": {
+      "naive_p": 0.707,
+      "naive_holm": 1.0,
+      "cluster_p": 0.796621,
+      "cluster_holm": 1.0
+    },
+    "recovery_POD1": {
+      "naive_p": 0.0,
+      "naive_holm": 0.0,
+      "cluster_p": 0.082837,
+      "cluster_holm": 0.497022
+    },
+    "recovery_2M": {
+      "naive_p": 0.782,
+      "naive_holm": 1.0,
+      "cluster_p": 0.828934,
+      "cluster_holm": 1.0
+    },
+    "recovery_6M": {
+      "naive_p": 0.668,
+      "naive_holm": 1.0,
+      "cluster_p": 0.694776,
+      "cluster_holm": 1.0
+    }
+  },
+  "subgroup_identity": {
+    "total": {
+      "pairs": 47,
+      "independent_controls": 2,
+      "mean_diff": -3.7043,
+      "naive_p": 0.0,
+      "cr1": {
+        "estimable": true,
+        "n": 47,
+        "clusters": 2,
+        "est": -3.7042553191489365,
+        "se": 0.8395654142145763,
+        "lo": -14.371945361570654,
+        "hi": 6.963434723272782,
+        "p": 0.14189194063154492
+      }
+    },
+    "non_total": {
+      "pairs": 425,
+      "independent_controls": 112,
+      "mean_diff": -0.4965,
+      "naive_p": 0.0001,
+      "cr1": {
+        "estimable": true,
+        "n": 425,
+        "clusters": 112,
+        "est": -0.49649411764705864,
+        "se": 0.2532422847571494,
+        "lo": -0.9983106106075217,
+        "hi": 0.005322375313404404,
+        "p": 0.05243713103337942
+      }
+    }
+  },
+  "attrition": {
+    "cutoff_assumption": "2025-12-30",
+    "note": "按数据中最晚手术日期推算观察终点；窗口闭合定义为手术日期+6个月≤该终点",
+    "raw": {
+      "label": "raw_756",
+      "total": 756,
+      "completed": 277,
+      "completion_pct": 36.64,
+      "window_closed_total": 351,
+      "window_closed_completed": 187,
+      "window_closed_completion_pct": 53.28,
+      "window_open_total": 405,
+      "window_open_completed": 90,
+      "treated": {
+        "total": 588,
+        "completed": 238,
+        "completion_pct": 40.48,
+        "window_closed_total": 293,
+        "window_closed_completed": 164,
+        "window_closed_completion_pct": 55.97
+      },
+      "control": {
+        "total": 168,
+        "completed": 39,
+        "completion_pct": 23.21,
+        "window_closed_total": 58,
+        "window_closed_completed": 23,
+        "window_closed_completion_pct": 39.66
+      }
+    },
+    "eligible": {
+      "label": "eligible_664",
+      "total": 664,
+      "completed": 271,
+      "completion_pct": 40.81,
+      "window_closed_total": 320,
+      "window_closed_completed": 186,
+      "window_closed_completion_pct": 58.12,
+      "window_open_total": 344,
+      "window_open_completed": 85,
+      "treated": {
+        "total": 527,
+        "completed": 232,
+        "completion_pct": 44.02,
+        "window_closed_total": 269,
+        "window_closed_completed": 163,
+        "window_closed_completion_pct": 60.59
+      },
+      "control": {
+        "total": 137,
+        "completed": 39,
+        "completion_pct": 28.47,
+        "window_closed_total": 51,
+        "window_closed_completed": 23,
+        "window_closed_completion_pct": 45.1
+      }
+    }
+  },
+  "rosenbaum_independent_pairs": {
+    "n": 128,
+    "positive": 59,
+    "tail": "low",
+    "unadjusted_sign_p": 0.4264,
+    "gamma_threshold": 1.22,
+    "note": "无替换匹配中配对真实独立；符号检验 Rosenbaum 界。该子集中效应本身不显著（P=0.426），Γ 阈值仅作参考，不用于支持主分析的稳健性"
+  }
+}

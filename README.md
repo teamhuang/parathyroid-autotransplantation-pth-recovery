@@ -21,8 +21,11 @@ Reproduction code for the manuscript
 | `analysis/10_create_docx_windows.py` | Builds the submission-ready Word manuscript (SCI-style three-line tables, figures and tables placed after the main text) |
 | `analysis/11_verify_manuscript_numbers.py` | **Independent recomputation** of every quoted number from the raw matched cohort, without reusing any intermediate conclusion |
 | `analysis/13_validate_final_docx.py` | Post-generation validation of the Word file (structure, section order, figure/table numbering, reference list, numeric consistency, fonts) |
-| `analysis/17_create_supplementary.py` | Builds the supplementary-material Word file (9 supplementary three-line tables S1–S9 + supplementary Figure S1 patient flow diagram) |
-| `analysis/18_verify_numbering_consistency.py` | Automated numbering audit: reference first-appearance order, table/figure cross-references, supplementary-material cross-references, panel-label correspondence, caption self-containment |
+| `analysis/19_replacement_inference.py` | Cluster-aware inference for matching with replacement (cluster bootstrap, CR1 sandwich, two-way clustering) |
+| `analysis/20_advanced_inference.py` | GEE with dual clustering, subgroup interaction, robust location, IPCW, PS overlap |
+| `analysis/21_review_reinforcement.py` | Post-review recomputation: no-replacement matching order sensitivity, CR1 inference for secondary outcomes, Holm under cluster-robust P, right-censoring of 6-month follow-up, subgroup independent-control counts |
+| `analysis/17_create_supplementary.py` | Builds the supplementary-material Word file (12 supplementary three-line tables S1–S12 + supplementary Figure S1 patient flow diagram) |
+| `analysis/18_verify_numbering_consistency.py` | Automated numbering audit: reference first-appearance order, table/figure cross-references, supplementary-material cross-references, caption self-containment |
 | `analysis/15_verify_references_pubmed.py` | Verifies every reference against PubMed E-utilities (title / journal / year / volume / issue / pages) |
 | `analysis/15b_verify_refs_round2.py` | Degraded-field fallback search for references not retrieved by exact-title matching |
 | `analysis/15c_verify_refs_round3.py` | Round-3 verification of statistical classics and candidate replacements for unverifiable entries |
@@ -99,28 +102,34 @@ python analysis/12_authoritative_numbers.py
 python analysis/11_verify_manuscript_numbers.py
 #    -> analysis/verification_output.json
 
-# Step 3 — Nature-style figures (independent panels + combined figure)
+# Step 3 — robust-inference and post-review recomputation
+python analysis/19_replacement_inference.py
+python analysis/20_advanced_inference.py
+python analysis/21_review_reinforcement.py
+#    -> replacement_inference.json / advanced_inference.json / review_reinforcement.json
+
+# Step 4 — Nature-style figures (independent panels + combined figure)
 python figures/source/plot_figure1.py
 #    -> figures/panels/panel_A..E.{png,pdf}
 #    -> figures/combined/Figure_1.{png,pdf}
 
-# Step 4 — automated figure quality check (48 items)
+# Step 5 — automated figure quality check (48 items)
 python figures/source/quality_check.py
 #    -> figures/_quality_check.json
 
-# Step 5 — build the Word manuscript
+# Step 6 — build the Word manuscript
 python analysis/10_create_docx_windows.py
 #    -> 甲状旁腺自体移植_论文_完整版.docx
 
-# Step 6 — build the supplementary-material Word file
+# Step 7 — build the supplementary-material Word file
 python analysis/17_create_supplementary.py
 #    -> 甲状旁腺自体移植_论文_补充材料.docx
 
-# Step 7 — validate the generated Word files
+# Step 8 — validate the generated Word files
 python analysis/13_validate_final_docx.py
 #    -> structural / numeric / font checks on the main manuscript
 
-# Step 8 — automated numbering audit (references, tables, figures, supplements)
+# Step 9 — automated numbering audit (references, tables, figures, supplements)
 python analysis/18_verify_numbering_consistency.py
 #    -> analysis/numbering_audit.json
 ```
@@ -159,6 +168,26 @@ points + 3 recovery-rate time points).
 
 **Subgroup analyses are exploratory** and are not corrected for multiplicity;
 they are reported as effect-direction hints rather than confirmatory inference.
+The total-thyroidectomy subgroup contains 47 pairs but only 2 independent
+controls, so no reliable clustered inference is possible.
+
+**Matching order matters.** Greedy nearest-neighbour matching without
+replacement yields 133 pairs when treated patients are traversed in ascending
+propensity-score order (the same order as the primary analysis) and 135 pairs
+in descending order. The ascending-order result is authoritative; the
+descending-order result is reported only as an order-sensitivity observation.
+
+**Six-month follow-up is right-censored.** With the latest recorded surgical
+date as the observation endpoint, 344 of 664 eligible patients had not yet
+completed a six-month window. Completion among patients whose window was
+closed was 58.1% (60.6% transplanted, 45.1% controls), lower than the raw
+40.8% would suggest once administrative censoring is removed.
+
+**Secondary outcomes under clustering.** Under CR1 clustering by independent
+control, the POD1 recovery-rate difference (−18.4 percentage points) and the
+POD1 low-PTH rate difference (+11.4 points) are no longer statistically
+significant (P=0.083 and P=0.070), and the corresponding Holm-adjusted P
+values are 0.497 and — (not in the 7-test family).
 
 ---
 

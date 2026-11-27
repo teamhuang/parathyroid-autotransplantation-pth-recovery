@@ -17,6 +17,7 @@
   补充表 S9  失访与脱落偏倚分析
   补充表 S10 有替换匹配的稳健统计推断复核
   补充表 S11 进阶推断分析（GEE双聚类、亚组交互、稳健位置与失访校正）
+  补充表 S12 二分类与恢复率结局的聚类稳健推断
   补充图 S1  患者筛选流程图
 
 输出：甲状旁腺自体移植_论文_补充材料.docx
@@ -56,6 +57,12 @@ N = json.load(open(NUMBERS_JSON, encoding='utf-8'))
 ROBUST = N.get('replacement_robust', {})
 _ADV_PATH = os.path.join(ANALYSIS_DIR, 'advanced_inference.json')
 ADV = json.load(open(_ADV_PATH, encoding='utf-8')) if os.path.exists(_ADV_PATH) else {}
+_REV_PATH = os.path.join(ANALYSIS_DIR, 'review_reinforcement.json')
+REV = json.load(open(_REV_PATH, encoding='utf-8')) if os.path.exists(_REV_PATH) else {}
+CR = REV.get('cluster_robust_outcomes', {})
+HOLM_REV = REV.get('holm_family', {})
+SUBID = REV.get('subgroup_identity', {})
+ATT_REV = REV.get('attrition', {})
 
 DATA_DIR = os.path.join(REPO_ROOT, 'data')
 SUPP_DIR = os.path.join(FIG_ROOT, 'supplementary')
@@ -521,15 +528,26 @@ def build_tables():
         'PTH 6M': N['pth']['6M']['p_boot'],
         '恢复率 2M': N['recovery_ratio']['2M']['p_boot'],
     }
+    key_map = {
+        'PTH POD1': 'pth_POD1', 'PTH 2W': 'pth_2W', 'PTH 2M': 'pth_2M',
+        'PTH 6M': 'pth_6M', '恢复率 POD1': 'recovery_POD1',
+        '恢复率 2M': 'recovery_2M', '恢复率 6M': 'recovery_6M',
+    }
     for name in family:
         pv = N['holm'].get(name)
         # 注意：P=0.0 是有效值，不可写 (pv or 1)，否则 0.0 被当作假值 → 误判不显著
         sig = '是' if (pv is not None and pv < 0.05) else '否'
+        h = HOLM_REV.get(key_map.get(name, ''), {})
+        hcp = h.get('cluster_holm')
         s7_rows.append([name, p_fmt(raw.get(name)),
-                        p_fmt(pv), sig])
-    out.append((['比较项目', '未校正P值', 'Holm-Bonferroni校正后P值',
-                 '校正后是否显著'], s7_rows, 7,
-                '多重比较校正明细（Holm-Bonferroni，家族含7项检验）'))
+                        p_fmt(pv), sig,
+                        p_fmt(h.get('cluster_p')), p_fmt(hcp),
+                        '是' if (hcp is not None and hcp < 0.05) else '否'])
+    out.append((['比较项目', '常规未校正P值', '常规Holm校正后P值',
+                 '常规校正后显著', '聚类稳健未校正P值',
+                 '聚类稳健Holm校正后P值', '聚类校正后显著'],
+                s7_rows, 7,
+                '多重比较校正明细（Holm-Bonferroni，家族含7项检验；常规与聚类稳健并列）'))
 
     # S8 6个月极端值敏感性 + E-value
     ex = N['sensitivity_6m_outlier']
@@ -547,6 +565,14 @@ def build_tables():
          ci(m_ex['ci_lo'], m_ex['ci_hi'], 3),
          p_fmt(m_ex['p_boot']), p_fmt(m_ex['p_wilcoxon']), p_fmt(m_ex['p_ttest']),
          '是' if m_ex['conclusions_agree'] else '否'],
+        ['CR1聚类稳健（剔除极端值，%d名独立对照）'
+         % REV['pth_6m_excluding_outlier_cr1']['cr1']['clusters'],
+         str(REV['pth_6m_excluding_outlier_cr1']['cr1']['n']),
+         '—', '%+.3f' % REV['pth_6m_excluding_outlier_cr1']['cr1']['est'],
+         ci(REV['pth_6m_excluding_outlier_cr1']['cr1']['lo'],
+            REV['pth_6m_excluding_outlier_cr1']['cr1']['hi'], 3),
+         '—', '—', '—',
+         p_fmt(REV['pth_6m_excluding_outlier_cr1']['cr1']['p'])],
         ['极端值病例（术后6月PTH=%.1f pg/mL，术前%.1f pg/mL）'
          % (ex['outlier_value'], ex['outlier_preop']),
          '1', '%.3f' % ex['outlier_value'], '—', '—', '—', '—', '—', '—'],
@@ -554,33 +580,51 @@ def build_tables():
          '%d / %d / %d' % (m_ex['n_positive'], m_ex['n_negative'], m_ex['n_zero'])],
         ['E-value（基于POD1效应，Cohen d=%.3f）' % EV['cohens_d'],
          '—', '—', '—', '—', '—', '—', '—', '%.3f' % EV['e_value']],
-        ['Rosenbaum Γ 边界（效应消失时点）', '—', '—', '—', '—', '—', '—', '—', '1.7'],
+        ['Rosenbaum Γ 边界（效应消失时点）', '—', '—', '—', '—', '—', '—', '—',
+         '1.7（仅配对独立假设下成立）'],
     ]
     out.append((['分析', '例数', '移植组均值', '差值', 'Bootstrap 95%CI',
                  'Bootstrap P值', 'Wilcoxon P值', '配对t检验P值', '方法间结论一致/备注'],
                 s8_rows, 8,
                 '未测量混杂敏感性与6个月极端值敏感性分析（含三方法并列）'))
 
-    # S9 失访分析（区分"组内随访率"与"完成者中的组别构成比"两种口径）
+    # S9 失访分析：区分随访时间不足（右截断）与真正的失访
+    E = ATT_REV['eligible']
+    RAT = ATT_REV['raw']
     s9_rows = [
-        ['总例数', str(A['total']), '—', '—'],
-        ['完成6个月随访', str(A['completed_6m']), '—',
-         '%.1f%%' % A['pct_completed']],
-        ['失访（未完成6个月随访）', str(A['lost_6m']), '—',
-         '%.1f%%' % (100 - A['pct_completed'])],
-        ['—组内随访率（分母为各组总例数）—', '—', '—', '—'],
-        ['移植组', '%d / %d' % (A['treated_completed'], A['treated_total']),
-         '%d / %d' % (A['treated_lost'], A['treated_total']),
-         '完成%.1f%% / 失访%.1f%%' % (
-             A['treated_completion_rate'], A['treated_loss_rate'])],
-        ['对照组', '%d / %d' % (A['control_completed'], A['control_total']),
-         '%d / %d' % (A['control_lost'], A['control_total']),
-         '完成%.1f%% / 失访%.1f%%' % (
-             A['control_completion_rate'], A['control_loss_rate'])],
-        ['—完成随访者中的组别构成比（非随访率）—', '—', '—', '—'],
-        ['移植组占比', '—', '—', '%.1f%%' % A['composition_treated_pct']],
-        ['对照组占比', '—', '—', '%.1f%%' % A['composition_control_pct']],
-        ['—完成随访者与失访者的基线比较—', '—', '—', '—'],
+        ['原始数据', str(RAT['total']), '—',
+         '有6个月PTH %d例（%.1f%%）' % (RAT['completed'], RAT['completion_pct'])],
+        ['研究纳入队列', str(E['total']), '—',
+         '有6个月PTH %d例（%.1f%%）' % (E['completed'], E['completion_pct'])],
+        ['—6个月观察窗口（以最晚手术日%s为终点）—' % ATT_REV['cutoff_assumption'],
+         '—', '—', '—'],
+        ['窗口已闭合', str(E['window_closed_total']), '—',
+         '完成 %d/%d（%.1f%%）' % (E['window_closed_completed'],
+                                  E['window_closed_total'],
+                                  E['window_closed_completion_pct'])],
+        ['窗口未闭合', str(E['window_open_total']), '—',
+         '已有结果 %d/%d（%.1f%%）' % (E['window_open_completed'],
+                                     E['window_open_total'],
+                                     100.0 * E['window_open_completed'] /
+                                     E['window_open_total'])],
+        ['窗口闭合：移植组', str(E['treated']['window_closed_total']), '—',
+         '完成 %d/%d（%.1f%%）' % (E['treated']['window_closed_completed'],
+                                  E['treated']['window_closed_total'],
+                                  E['treated']['window_closed_completion_pct'])],
+        ['窗口闭合：对照组', str(E['control']['window_closed_total']), '—',
+         '完成 %d/%d（%.1f%%）' % (E['control']['window_closed_completed'],
+                                  E['control']['window_closed_total'],
+                                  E['control']['window_closed_completion_pct'])],
+        ['—未分层组内完成率（分母为各组总例数）—', '—', '—', '—'],
+        ['移植组', str(E['treated']['total']), '—',
+         '完成 %d/%d（%.1f%%）' % (E['treated']['completed'],
+                                  E['treated']['total'],
+                                  E['treated']['completion_pct'])],
+        ['对照组', str(E['control']['total']), '—',
+         '完成 %d/%d（%.1f%%）' % (E['control']['completed'],
+                                  E['control']['total'],
+                                  E['control']['completion_pct'])],
+        ['—完成与未完成者基线比较（原始数据）—', '—', '—', '—'],
         ['肿瘤直径（cm）', '—', '—',
          '%.3f vs %.3f' % (A['tumor_diameter_fu'], A['tumor_diameter_lf'])],
         ['肿瘤直径 SMD', '—', '—', '%+.3f' % A['smd_tumor']],
@@ -588,8 +632,9 @@ def build_tables():
          '%.3f vs %.3f' % (A['pth_preop_fu'], A['pth_preop_lf'])],
         ['术前PTH SMD', '—', '—', '%+.3f' % A['smd_pth']],
     ]
-    out.append((['项目', '完成随访/组内总数', '失访/组内总数', '数值'],
-                s9_rows, 9, '失访与脱落偏倚分析（含组内随访率与构成比两种口径）'))
+    out.append((['项目', '例数', '失访/组内总数', '数值'],
+                s9_rows, 9,
+                '随访完成情况与右截断分析（窗口闭合定义为手术日期+6个月≤终点）'))
 
     # S10 有替换匹配的稳健推断复核
     s10_rows = []
@@ -675,8 +720,71 @@ def build_tables():
                          '独立对照%d例；调和有效总量=%.1f；最大复用%d次'
                          % (es['independent_controls'],
                             es['harmonic_effective_total'], es['max_reuse'])])
+    nr = REV.get('no_replacement_reproduced', {})
+    nrv = REV.get('no_replacement_order_variant', {})
+    if nr:
+        s11_rows.append(['无替换匹配（主口径，升序）', str(nr.get('n_pairs')),
+                         '%+.3f' % nr.get('mean_diff', 0),
+                         p_fmt(nr.get('p_ttest')),
+                         '与主分析同序遍历；95%%CI[%.3f,%.3f]'
+                         % (nr['ci'][0], nr['ci'][1])])
+    if nrv:
+        s11_rows.append(['无替换匹配（降序敏感性）', str(nrv.get('n_pairs')),
+                         '%+.3f' % nrv.get('mean_diff', 0),
+                         p_fmt(nrv.get('p_ttest')),
+                         '仅改变遍历顺序即改变结论；不作权威值'])
+    for key, lab in [('total', '全甲状腺切除亚组'), ('non_total', '非全切亚组')]:
+        v = SUBID.get(key)
+        if not v:
+            continue
+        c = v.get('cr1', {})
+        s11_rows.append([lab + '（POD1）', str(v['pairs']),
+                         '%+.3f' % v['mean_diff'],
+                         p_fmt(c.get('p')),
+                         '独立对照%d名；CR1 95%%CI[%.2f,%.2f]'
+                         % (v['independent_controls'], c['lo'], c['hi'])
+                         if c.get('estimable') else '独立对照过少，不可推断'])
+    rb = REV.get('rosenbaum_independent_pairs', {})
+    if rb:
+        s11_rows.append(['Rosenbaum符号检验（独立配对子集）', str(rb['n']),
+                         '未校正符号检验P=%s' % p_fmt(rb['unadjusted_sign_p']),
+                         'Γ≈%.2f' % rb['gamma_threshold'],
+                         '该子集效应本身不显著，边界仅作参考'])
     out.append((['分析', '例数/聚类数', '效应/统计量', 'P值', '备注'],
                 s11_rows, 11, '进阶推断分析（GEE双聚类、亚组交互、稳健位置与失访校正）'))
+
+    # S12 二分类与恢复率结局的聚类稳健推断
+    s12_rows = []
+    s12_labels = [
+        ('pth_POD1', 'POD1 PTH差值（pg/mL）', 3),
+        ('pth_2W', '2周PTH差值（pg/mL）', 3),
+        ('pth_2M', '2个月PTH差值（pg/mL）', 3),
+        ('pth_6M', '6个月PTH差值（pg/mL）', 3),
+        ('recovery_POD1', 'POD1恢复率差（百分点）', 1),
+        ('recovery_2M', '2个月恢复率差（百分点）', 1),
+        ('recovery_6M', '6个月恢复率差（百分点）', 1),
+        ('good_recovery_POD1', 'POD1良好恢复率差（百分点）', 1),
+        ('good_recovery_2M', '2个月良好恢复率差（百分点）', 1),
+        ('good_recovery_6M', '6个月良好恢复率差（百分点）', 1),
+        ('low_pth_POD1', 'POD1低PTH率差（百分点）', 1),
+        ('low_pth_2M', '2个月低PTH率差（百分点）', 1),
+        ('low_pth_6M', '6个月低PTH率差（百分点）', 1),
+    ]
+    for key, label, dg in s12_labels:
+        v = CR.get(key)
+        if not v:
+            continue
+        h = HOLM_REV.get(key, {})
+        s12_rows.append([
+            label, str(v['n']), str(v['clusters']),
+            ('%+.*f' % (dg, v['mean_t'])),
+            ci(v['lo'], v['hi'], dg),
+            p_fmt(v['naive_p']), p_fmt(v['p']), p_fmt(h.get('cluster_holm')),
+        ])
+    out.append((['结局', '配对数', '独立对照数', '差值', 'CR1稳健95%CI',
+                 '常规未校正P值', 'CR1稳健P值', '聚类稳健Holm校正后P值'],
+                s12_rows, 12,
+                '主要与次要结局的CR1聚类稳健推断（按独立对照聚类）'))
 
     return out
 

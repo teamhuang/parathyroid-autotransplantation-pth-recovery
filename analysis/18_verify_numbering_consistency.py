@@ -109,7 +109,7 @@ TOPIC_ANCHORS = {
     9: ['解剖暴露', '功能保护'],
     10: ['选择偏倚', '混杂', '倾向性评分'],
     11: ['倾向性评分', 'Logistic'],
-    12: ['纵向观察', '轨迹', '卡钳'],
+    12: ['动力学', '轨迹', '恢复轨迹'],
     13: ['方法学挑战', '混杂', '可比'],
     14: ['标准化均数差', 'SMD', '平衡'],
     15: ['方差估计', '重复使用', '加权标准误'],
@@ -257,8 +257,11 @@ for node in ast.walk(ast.parse(SRC_TEXT)):
     if pm:
         panel_decl[num] = pm.group(1)
 D['figure_to_panel_declaration'] = panel_decl
-D['panel_declaration_complete'] = (sorted(panel_decl) == defined_figures
-                                    and sorted(panel_decl.values()) == ['A', 'B', 'C', 'D', 'E'])
+# 规范更新：图注不再携带 "Panel X of Figure 1 in the combined figure" 工作流残留，
+# 改为检查图注未声明面板归属，同时独立子图 A-E 文件齐备（见上方检查）。
+D['panel_residue_absent'] = (not panel_decl
+                             and not any('figures/combined' in d['caption'] + d['note']
+                                         for d in fig_caption_text.values()))
 
 # ---------------------------------------------------------------- E 图题规范
 caption_viol = []
@@ -319,7 +322,7 @@ check('全部独立子图 PNG 存在', len(D['panel_png_present']) == len(D['pan
 check('全部独立子图 PDF 存在', len(D['panel_pdf_present']) == len(D['panels_defined']))
 check('组合图 PDF 存在', D['combined_pdf_present'])
 check('组合图 PNG 存在', D['combined_png_present'])
-check('图1-图5 面板声明完整（A-E）', D['panel_declaration_complete'],
+check('图注无组合图工作流残留', D['panel_residue_absent'],
       D['figure_to_panel_declaration'])
 
 print('\n[E] 图题规范')
