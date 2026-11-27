@@ -1,0 +1,44 @@
+# ---- 患者水平数据：绝不公开 ----
+data/*.csv
+data/*.xlsx
+data/*.xls
+data/*.parquet
+data/*.dta
+data/*.sav
+data/*.json
+!data/README.md
+*.csv
+*.xlsx
+*.xls
+
+# ---- 含患者标识的中间产物 ----
+analysis/verification_output.json
+analysis/_refcheck*.json
+analysis/_deprecated_pipeline/
+analysis/legacy/
+analysis/_backup_*.py
+analysis/_patch*.py
+analysis/_fix*.py
+**/__pycache__/
+*.pyc
+*.pyo
+
+# ---- 本地路径与临时文件 ----
+*.tmp
+*.log
+~$*
+.DS_Store
+Thumbs.db
+*.bak
+*.orig
+
+# ---- 生成的图表中间产物（可由脚本重建）----
+figures/panels/*.png
+figures/panels/*.pdf
+figures/combined/*.png
+figures/combined/*.pdf
+figures/_quality_check.json
+
+# ---- 但保留目录结构 ----
+!figures/panels/
+!figures/combined/

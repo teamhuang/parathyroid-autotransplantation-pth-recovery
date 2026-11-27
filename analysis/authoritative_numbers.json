@@ -1,0 +1,478 @@
+{
+  "cohort": {
+    "raw_rows": 756,
+    "eligible_rows": 664,
+    "eligible_treated": 527,
+    "eligible_control": 137,
+    "ps_analytic_rows": 659,
+    "ps_analytic_treated": 522,
+    "ps_analytic_control": 137,
+    "excluded_missing_covariate": 5,
+    "missing_covariate_var": "ca_preop_val",
+    "matched_pairs": 472,
+    "control_individuals": 112,
+    "control_rows": 472,
+    "max_reuse": 48,
+    "mean_reuse": 4.214285714285714,
+    "n_reused_controls": 91
+  },
+  "baseline": [
+    {
+      "label": "年龄（岁）",
+      "var": "age",
+      "before_t": "36.07±8.78",
+      "before_c": "35.72±8.73",
+      "smd_before": 0.039,
+      "after_t": "36.51±8.59",
+      "after_c": "36.36±7.58",
+      "smd_after": 0.02
+    },
+    {
+      "label": "女性",
+      "var": "female",
+      "before_t": "446/522 (85.4%)",
+      "before_c": "112/137 (81.8%)",
+      "smd_before": 0.1,
+      "after_t": "402/472 (85.2%)",
+      "after_c": "409/472 (86.7%)",
+      "smd_after": -0.043
+    },
+    {
+      "label": "肿瘤直径（cm）",
+      "var": "tumor_diameter",
+      "before_t": "0.98±0.79",
+      "before_c": "0.97±0.71",
+      "smd_before": 0.012,
+      "after_t": "0.92±0.78",
+      "after_c": "0.98±0.62",
+      "smd_after": -0.087
+    },
+    {
+      "label": "T分期",
+      "var": "t_stage_num",
+      "before_t": "1.51±0.77",
+      "before_c": "1.53±0.86",
+      "smd_before": -0.032,
+      "after_t": "1.48±0.78",
+      "after_c": "1.41±0.68",
+      "smd_after": 0.095
+    },
+    {
+      "label": "N分期",
+      "var": "n_stage_num",
+      "before_t": "0.71±0.62",
+      "before_c": "0.47±0.50",
+      "smd_before": 0.409,
+      "after_t": "0.61±0.54",
+      "after_c": "0.57±0.50",
+      "smd_after": 0.082
+    },
+    {
+      "label": "中央区淋巴结清扫数",
+      "var": "central_ln_dissect",
+      "before_t": "11.60±6.94",
+      "before_c": "8.89±5.87",
+      "smd_before": 0.402,
+      "after_t": "10.59±5.72",
+      "after_c": "9.51±5.46",
+      "smd_after": 0.193
+    },
+    {
+      "label": "中央区淋巴结转移",
+      "var": "central_ln_positive",
+      "before_t": "323/522 (61.9%)",
+      "before_c": "64/137 (46.7%)",
+      "smd_before": 0.308,
+      "after_t": "275/472 (58.3%)",
+      "after_c": "266/472 (56.4%)",
+      "smd_after": 0.039
+    },
+    {
+      "label": "侧颈淋巴结清扫",
+      "var": "lateral_neck_dissection",
+      "before_t": "51/522 (9.8%)",
+      "before_c": "1/137 (0.7%)",
+      "smd_before": 0.414,
+      "after_t": "16/472 (3.4%)",
+      "after_c": "4/472 (0.8%)",
+      "smd_after": 0.177
+    },
+    {
+      "label": "全甲状腺切除",
+      "var": "total_thyroidectomy",
+      "before_t": "95/522 (18.2%)",
+      "before_c": "2/137 (1.5%)",
+      "smd_before": 0.586,
+      "after_t": "47/472 (10.0%)",
+      "after_c": "59/472 (12.5%)",
+      "smd_after": -0.081
+    },
+    {
+      "label": "术前PTH（pg/mL）",
+      "var": "pth_preop_val",
+      "before_t": "5.37±2.10",
+      "before_c": "5.31±2.07",
+      "smd_before": 0.028,
+      "after_t": "5.41±1.98",
+      "after_c": "5.55±2.22",
+      "smd_after": -0.068
+    },
+    {
+      "label": "术前血钙（mmol/L）",
+      "var": "ca_preop_val",
+      "before_t": "2.36±0.09",
+      "before_c": "2.38±0.24",
+      "smd_before": -0.138,
+      "after_t": "2.36±0.09",
+      "after_c": "2.36±0.08",
+      "smd_after": 0.107
+    }
+  ],
+  "baseline_summary": {
+    "max_smd_before": 0.586,
+    "max_smd_after": 0.193,
+    "n_smd_lt_01_after": 8
+  },
+  "pth": {
+    "POD1": {
+      "n": 472,
+      "mean_t": 3.054,
+      "sd_t": 1.7932,
+      "mean_c": 3.8699,
+      "sd_c": 1.9643,
+      "mean_diff": -0.8159,
+      "ci_lo": -1.0777,
+      "ci_hi": -0.5652,
+      "p_boot": 0.0,
+      "p_wilcoxon": 0.0,
+      "shapiro_p": 1.439473916269603e-07,
+      "cohens_d": -0.295,
+      "sd_t_display": "3.05±1.79",
+      "sd_c_display": "3.87±1.96"
+    },
+    "2W": {
+      "n": 347,
+      "mean_t": 3.1742,
+      "sd_t": 1.7472,
+      "mean_c": 3.3939,
+      "sd_c": 2.0934,
+      "mean_diff": -0.2198,
+      "ci_lo": -0.4907,
+      "ci_hi": 0.0596,
+      "p_boot": 0.136,
+      "p_wilcoxon": 0.1967,
+      "shapiro_p": 1.5887366845027597e-09,
+      "cohens_d": -0.083,
+      "sd_t_display": "3.17±1.75",
+      "sd_c_display": "3.39±2.09"
+    },
+    "2M": {
+      "n": 253,
+      "mean_t": 4.3138,
+      "sd_t": 3.2715,
+      "mean_c": 4.4522,
+      "sd_c": 1.9316,
+      "mean_diff": -0.1384,
+      "ci_lo": -0.578,
+      "ci_hi": 0.3764,
+      "p_boot": 0.551,
+      "p_wilcoxon": 0.0917,
+      "shapiro_p": 2.318285660736375e-21,
+      "cohens_d": -0.036,
+      "sd_t_display": "4.31±3.27",
+      "sd_c_display": "4.45±1.93"
+    },
+    "6M": {
+      "n": 64,
+      "mean_t": 4.6112,
+      "sd_t": 5.2501,
+      "mean_c": 4.8188,
+      "sd_c": 2.12,
+      "mean_diff": -0.2075,
+      "ci_lo": -1.3685,
+      "ci_hi": 1.4197,
+      "p_boot": 0.707,
+      "p_wilcoxon": 0.0174,
+      "shapiro_p": 8.821623229167796e-14,
+      "cohens_d": -0.035,
+      "sd_t_display": "4.61±5.25",
+      "sd_c_display": "4.82±2.12"
+    }
+  },
+  "recovery_ratio": {
+    "POD1": {
+      "n": 472,
+      "mean_t": 59.59,
+      "mean_c": 77.96,
+      "mean_diff": -18.37,
+      "ci_lo": -23.46,
+      "ci_hi": -13.11,
+      "p_boot": 0.0,
+      "p_wilcoxon": 0.0,
+      "cohens_d": -0.331
+    },
+    "2M": {
+      "n": 253,
+      "mean_t": 84.44,
+      "mean_c": 85.32,
+      "mean_diff": -0.87,
+      "ci_lo": -8.0,
+      "ci_hi": 7.16,
+      "p_boot": 0.782,
+      "p_wilcoxon": 0.0728,
+      "cohens_d": -0.014
+    },
+    "6M": {
+      "n": 64,
+      "mean_t": 84.41,
+      "mean_c": 80.13,
+      "mean_diff": 4.28,
+      "ci_lo": -11.54,
+      "ci_hi": 23.34,
+      "p_boot": 0.668,
+      "p_wilcoxon": 0.9733,
+      "cohens_d": 0.059
+    }
+  },
+  "good_recovery": {
+    "POD1": {
+      "n": 472,
+      "n_t": 150,
+      "n_c": 218,
+      "pct_t": 31.8,
+      "pct_c": 46.2,
+      "b": 89,
+      "c": 157,
+      "p_mcnemar_exact": 0.0,
+      "p_boot": 0.0,
+      "ci_lo": -21.0,
+      "ci_hi": -7.8,
+      "display_t": "150/472 (31.8%)",
+      "display_c": "218/472 (46.2%)"
+    },
+    "2M": {
+      "n": 253,
+      "n_t": 146,
+      "n_c": 168,
+      "pct_t": 57.7,
+      "pct_c": 66.4,
+      "b": 52,
+      "c": 74,
+      "p_mcnemar_exact": 0.0609,
+      "p_boot": 0.055,
+      "ci_lo": -17.4,
+      "ci_hi": 0.0,
+      "display_t": "146/253 (57.7%)",
+      "display_c": "168/253 (66.4%)"
+    },
+    "6M": {
+      "n": 64,
+      "n_t": 38,
+      "n_c": 36,
+      "pct_t": 59.4,
+      "pct_c": 56.2,
+      "b": 16,
+      "c": 14,
+      "p_mcnemar_exact": 0.8555,
+      "p_boot": 0.775,
+      "ci_lo": -14.1,
+      "ci_hi": 18.8,
+      "display_t": "38/64 (59.4%)",
+      "display_c": "36/64 (56.2%)"
+    }
+  },
+  "low_pth": {
+    "POD1": {
+      "n": 472,
+      "n_t": 83,
+      "n_c": 29,
+      "pct_t": 17.6,
+      "pct_c": 6.1,
+      "b": 83,
+      "c": 29,
+      "p_mcnemar_exact": 0.0,
+      "p_boot": 0.0,
+      "ci_lo": 7.2,
+      "ci_hi": 15.7,
+      "display_t": "83/472 (17.6%)",
+      "display_c": "29/472 (6.1%)"
+    },
+    "2M": {
+      "n": 253,
+      "n_t": 9,
+      "n_c": 0,
+      "pct_t": 3.6,
+      "pct_c": 0.0,
+      "b": 9,
+      "c": 0,
+      "p_mcnemar_exact": 0.0039,
+      "p_boot": 0.001,
+      "ci_lo": 1.6,
+      "ci_hi": 6.3,
+      "display_t": "9/253 (3.6%)",
+      "display_c": "0/253 (0.0%)"
+    },
+    "6M": {
+      "n": 64,
+      "n_t": 3,
+      "n_c": 0,
+      "pct_t": 4.7,
+      "pct_c": 0.0,
+      "b": 3,
+      "c": 0,
+      "p_mcnemar_exact": 0.25,
+      "p_boot": 0.082,
+      "ci_lo": 0.0,
+      "ci_hi": 10.9,
+      "display_t": "3/64 (4.7%)",
+      "display_c": "0/64 (0.0%)"
+    }
+  },
+  "holm": {
+    "PTH POD1": 0.0,
+    "恢复率 POD1": 0.0,
+    "PTH 2W": 0.68,
+    "PTH 2M": 1.0,
+    "恢复率 6M": 1.0,
+    "PTH 6M": 1.0,
+    "恢复率 2M": 1.0
+  },
+  "holm_family": [
+    "PTH POD1",
+    "恢复率 POD1",
+    "PTH 2W",
+    "PTH 2M",
+    "恢复率 6M",
+    "PTH 6M",
+    "恢复率 2M"
+  ],
+  "sensitivity_6m_outlier": {
+    "outlier_identified": true,
+    "outlier_value": 43.9,
+    "outlier_preop": 8.3,
+    "n_with": 64,
+    "n_without": 63,
+    "mean_t_ex": 3.988,
+    "sd_t_ex": 1.648,
+    "mean_c_ex": 4.862,
+    "sd_c_ex": 2.108,
+    "diff_ex": -0.8743,
+    "ci_lo_ex": -1.5125,
+    "ci_hi_ex": -0.2358,
+    "p_ex": 0.007
+  },
+  "e_value": {
+    "cohens_d": 0.295,
+    "rr_approx": 1.1589,
+    "e_value": 1.588,
+    "note": "连续结局以 Cohen d 经 exp(|d|/2) 近似相对危险度后计算 E-value"
+  },
+  "subgroup": {
+    "lobectomy_only": {
+      "label": "单侧甲状腺切除",
+      "n_pairs": 425,
+      "POD1": {
+        "n": 425,
+        "mean_t": 3.2729,
+        "mean_c": 3.7694,
+        "mean_diff": -0.4965,
+        "ci_lo": -0.76,
+        "ci_hi": -0.2531,
+        "p_boot": 0.0,
+        "p_wilcoxon": 0.0001,
+        "cohens_d": -0.186
+      },
+      "2M": {
+        "n": 217,
+        "mean_t": 4.1713,
+        "mean_c": 4.4,
+        "mean_diff": -0.2287,
+        "ci_lo": -0.6075,
+        "ci_hi": 0.1571,
+        "p_boot": 0.246,
+        "p_wilcoxon": 0.1924,
+        "cohens_d": -0.078
+      },
+      "6M": {
+        "n": 61,
+        "mean_t": 4.6626,
+        "mean_c": 4.8,
+        "mean_diff": -0.1374,
+        "ci_lo": -1.3177,
+        "ci_hi": 1.5874,
+        "p_boot": 0.748,
+        "p_wilcoxon": 0.0335,
+        "cohens_d": -0.023
+      },
+      "6M_recovery": {
+        "n": 61,
+        "mean_t": 84.61,
+        "mean_c": 81.29,
+        "mean_diff": 3.32,
+        "ci_lo": -13.81,
+        "ci_hi": 23.19,
+        "p_boot": 0.803
+      }
+    },
+    "central_nodes_ge10": {
+      "label": "中央区淋巴结清扫≥10枚",
+      "n_pairs": 256,
+      "POD1": {
+        "n": 256,
+        "mean_t": 2.7047,
+        "mean_c": 4.1782,
+        "mean_diff": -1.4735,
+        "ci_lo": -1.802,
+        "ci_hi": -1.1274,
+        "p_boot": 0.0,
+        "p_wilcoxon": 0.0,
+        "cohens_d": -0.533
+      },
+      "2M": {
+        "n": 133,
+        "mean_t": 4.3111,
+        "mean_c": 4.482,
+        "mean_diff": -0.1708,
+        "ci_lo": -0.8451,
+        "ci_hi": 0.6798,
+        "p_boot": 0.583,
+        "p_wilcoxon": 0.0503,
+        "cohens_d": -0.038
+      },
+      "6M": {
+        "n": 39,
+        "mean_t": 3.8949,
+        "mean_c": 4.9282,
+        "mean_diff": -1.0333,
+        "ci_lo": -1.7564,
+        "ci_hi": -0.341,
+        "p_boot": 0.002,
+        "p_wilcoxon": 0.0122,
+        "cohens_d": -0.447
+      },
+      "6M_recovery": {
+        "n": 39,
+        "mean_t": 78.29,
+        "mean_c": 79.56,
+        "mean_diff": -1.26,
+        "ci_lo": -17.74,
+        "ci_hi": 13.82,
+        "p_boot": 0.881
+      }
+    }
+  },
+  "attrition": {
+    "total": 756,
+    "completed_6m": 277,
+    "lost_6m": 479,
+    "pct_completed": 36.6,
+    "fu_treated_pct": 85.9,
+    "fu_control_pct": 14.1,
+    "tumor_diameter_fu": 0.892,
+    "tumor_diameter_lf": 1.046,
+    "smd_tumor": -0.194,
+    "pth_preop_fu": 5.614,
+    "pth_preop_lf": 5.191,
+    "smd_pth": 0.205
+  }
+}
