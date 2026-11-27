@@ -1,0 +1,151 @@
+{
+  "references": {
+    "n_refs": 35,
+    "ref_numbers_contiguous": true,
+    "first_appearance_order": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "first_order_is_1_to_n": true,
+    "uncited_refs": [],
+    "cited_but_missing": [],
+    "out_of_range_cites": [],
+    "topic_context_mismatch": []
+  },
+  "tables_figures": {
+    "defined_tables": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "defined_figures": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "cited_tables": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "cited_figures": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "tables_not_cited": [],
+    "figures_not_cited": [],
+    "table_refs_out_of_range": [],
+    "figure_refs_out_of_range": []
+  },
+  "supplementary": {
+    "supplementary_tables_defined": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "supplementary_figures_defined": [
+      1
+    ],
+    "supplementary_tables_cited_in_main": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "supplementary_figures_cited_in_main": [
+      1
+    ],
+    "sup_tables_not_cited": [],
+    "sup_figs_not_cited": [],
+    "sup_cites_without_definition": []
+  },
+  "panels": {
+    "panels_defined": [
+      "panel_A",
+      "panel_B",
+      "panel_C",
+      "panel_D",
+      "panel_E"
+    ],
+    "panel_png_present": [
+      "panel_A",
+      "panel_B",
+      "panel_C",
+      "panel_D",
+      "panel_E"
+    ],
+    "panel_pdf_present": [
+      "panel_A",
+      "panel_B",
+      "panel_C",
+      "panel_D",
+      "panel_E"
+    ],
+    "combined_pdf_present": true,
+    "combined_png_present": true,
+    "figure_to_panel_declaration": {
+      "1": "A",
+      "2": "B",
+      "3": "C",
+      "4": "D",
+      "5": "E"
+    },
+    "panel_declaration_complete": true
+  },
+  "captions": {
+    "figure_captions_with_bracket_citations": []
+  }
+}

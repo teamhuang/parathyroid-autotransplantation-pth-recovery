@@ -10,12 +10,8 @@ import zlib
 import json
 import subprocess
 
-import sys
-sys.path.insert(0, os.path.abspath(os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    os.pardir, os.pardir, 'analysis')))
-from paths import REPO_ROOT
-FIG = os.path.join(REPO_ROOT, 'figures')
+BASE = 'F:/甲状腺 龙进/另一篇'
+FIG = os.path.join(BASE, 'figures')
 PANEL_DIR = os.path.join(FIG, 'panels')
 COMBINED_DIR = os.path.join(FIG, 'combined')
 SOURCE_DIR = os.path.join(FIG, 'source')

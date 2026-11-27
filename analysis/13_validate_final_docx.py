@@ -14,10 +14,8 @@ import os
 from docx import Document
 from docx.shared import Pt
 
-import sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import REPO_ROOT, NUMBERS_JSON as NUMJSON
-DOCX = os.path.join(REPO_ROOT, '甲状旁腺自体移植_论文_完整版.docx')
+DOCX = 'F:/甲状腺 龙进/另一篇/甲状旁腺自体移植_论文_完整版.docx'
+NUMJSON = 'F:/甲状腺 龙进/另一篇/analysis/authoritative_numbers.json'
 
 doc = Document(DOCX)
 N = json.load(open(NUMJSON, encoding='utf-8'))
@@ -45,11 +43,14 @@ print('=' * 74)
 print('2. 章节完整性')
 print('=' * 74)
 required_sections = [
-    '摘 要', '缩略语表', '引 言', '资 料 与 方 法', '结 果', '讨 论', '结 论', '声 明', '参 考 文 献',
+    '摘 要', '引 言', '资 料 与 方 法', '结 果', '讨 论', '结 论', '声 明', '参 考 文 献',
 ]
 for s in required_sections:
     ok = any(p.strip() == s for p in paras)
     print(f'  {"✓" if ok else "✗"} {s}')
+# 缩略语表以表题形式出现于文末"表 图"章节
+_ok = any(p.strip().startswith('表1') and '缩略语' in p for p in paras)
+print(f'  {"✓" if _ok else "✗"} 缩略语表')
 
 # 表格与图
 print()
@@ -153,7 +154,16 @@ checks = {
     '适应证混杂论述': '适应证混杂' in full_text,
     '生物学合理性/表面矛盾解释': '适应证混杂的必然结果' in full_text,
     '统计软件版本声明': '3.13' in full_text,
-    '数值可溯源声明': '权威数值文件' in full_text,
+    '数据口径一致声明': '避免人工转录造成的数值不一致' in full_text,
+    '研究注册与报告规范': 'STROBE' in full_text and '未进行前瞻性研究注册' in full_text,
+    'ICMJE声明条目完整': all(k in full_text for k in (
+        '伦理审批与知情同意', '作者贡献', '利益冲突', '基金资助',
+        '数据可得性', '代码可得性')),
+    '补充材料编号级引用': ('补充表S1' in full_text and '补充表S9' in full_text
+                          and '补充图S1' in full_text),
+    '无AI工作流残留': ('权威数值文件' not in full_text
+                       and '单一分析脚本' not in full_text
+                       and '审计' not in full_text),
     '图表自足化题注': '缩写：' in full_text or '注：' in full_text,
 }
 for k, v in checks.items():

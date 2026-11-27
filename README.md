@@ -21,6 +21,8 @@ Reproduction code for the manuscript
 | `analysis/10_create_docx_windows.py` | Builds the submission-ready Word manuscript (SCI-style three-line tables, figures and tables placed after the main text) |
 | `analysis/11_verify_manuscript_numbers.py` | **Independent recomputation** of every quoted number from the raw matched cohort, without reusing any intermediate conclusion |
 | `analysis/13_validate_final_docx.py` | Post-generation validation of the Word file (structure, section order, figure/table numbering, reference list, numeric consistency, fonts) |
+| `analysis/17_create_supplementary.py` | Builds the supplementary-material Word file (9 supplementary three-line tables S1–S9 + supplementary Figure S1 patient flow diagram) |
+| `analysis/18_verify_numbering_consistency.py` | Automated numbering audit: reference first-appearance order, table/figure cross-references, supplementary-material cross-references, panel-label correspondence, caption self-containment |
 | `analysis/15_verify_references_pubmed.py` | Verifies every reference against PubMed E-utilities (title / journal / year / volume / issue / pages) |
 | `analysis/15b_verify_refs_round2.py` | Degraded-field fallback search for references not retrieved by exact-title matching |
 | `analysis/15c_verify_refs_round3.py` | Round-3 verification of statistical classics and candidate replacements for unverifiable entries |
@@ -110,8 +112,17 @@ python figures/source/quality_check.py
 python analysis/10_create_docx_windows.py
 #    -> 甲状旁腺自体移植_论文_完整版.docx
 
-# Step 6 — validate the generated Word file
+# Step 6 — build the supplementary-material Word file
+python analysis/17_create_supplementary.py
+#    -> 甲状旁腺自体移植_论文_补充材料.docx
+
+# Step 7 — validate the generated Word files
 python analysis/13_validate_final_docx.py
+#    -> structural / numeric / font checks on the main manuscript
+
+# Step 8 — automated numbering audit (references, tables, figures, supplements)
+python analysis/18_verify_numbering_consistency.py
+#    -> analysis/numbering_audit.json
 ```
 
 ### Reference verification (optional, requires network access)
