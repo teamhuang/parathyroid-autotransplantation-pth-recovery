@@ -17,15 +17,12 @@ import numpy as np
 from scipy import stats
 import json
 import os
-import sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import ANALYSIS_DIR, DATA_DIR, REPO_ROOT, FIG_ROOT, PANEL_DIR, MATCHED_CSV, PREPARED_CSV, NUMBERS_JSON
 import warnings
 
 warnings.filterwarnings('ignore')
 
-BASE = ANALYSIS_DIR
-OUT = NUMBERS_JSON
+BASE = 'F:/甲状腺 龙进/另一篇/analysis'
+OUT = os.path.join(BASE, 'authoritative_numbers.json')
 
 PS_COV = ['age', 'female', 'tumor_diameter', 't_stage_num', 'n_stage_num',
           'central_ln_dissect', 'central_ln_positive', 'lateral_neck_dissection',
@@ -37,8 +34,8 @@ R = {}
 # ============================================================
 # 0. 队列口径
 # ============================================================
-df = pd.read_csv(PREPARED_CSV)
-mf = pd.read_csv(MATCHED_CSV)
+df = pd.read_csv(os.path.join(BASE, 'prepared_data.csv'))
+mf = pd.read_csv(os.path.join(BASE, 'matched_final.csv'))
 
 df_eligible = df.dropna(subset=['pth_preop', 'pth_pod1']).copy()
 df_ps = df_eligible.dropna(subset=PS_COV).copy()
@@ -264,6 +261,26 @@ R['holm'] = adj
 R['holm_family'] = [f[0] for f in family]
 
 # ============================================================
+# 亚组定义与配对提取（供第 6 节的方法一致性检查与第 8 节亚组分析共用）
+# ============================================================
+def subgroup_pairs(extra_cols, filt=None):
+    cols = ['pair_id', 'pth_preop', 'pth_pod1', 'pth_2m', 'pth_6m'] + extra_cols
+    tt = t_all[cols].dropna(subset=['pth_pod1'])
+    cc = c_all[cols].dropna(subset=['pth_pod1'])
+    m = tt.merge(cc, on='pair_id', suffixes=('_t', '_c'))
+    if filt is not None:
+        m = m.loc[filt(m)]
+    return m
+
+
+SUBGROUPS = [
+    ('lobectomy_only', '单侧甲状腺切除', ['total_thyroidectomy'],
+     lambda m: m['total_thyroidectomy_t'] == 0),
+    ('central_nodes_ge10', '中央区淋巴结清扫≥10枚', ['central_ln_dissect'],
+     lambda m: m['central_ln_dissect_t'] >= 10),
+]
+
+# ============================================================
 # 6. 6M 极端值敏感性分析
 # ============================================================
 m6 = aligned_pairs('pth_6m').dropna(subset=['pth_preop_t', 'pth_preop_c'])
@@ -284,6 +301,66 @@ R['sensitivity_6m_outlier'] = dict(
     p_ex=round(p_ex, 4),
 )
 
+# ---- 6M 时点三方法并列（含极端值 vs 剔除极端值）----
+# 动机：重算发现 6M 时点 Bootstrap 与 Wilcoxon 结论相反，
+# 需完整记录三方法结果与差异成因，供正文与补充表引用。
+def three_methods(d):
+    """对配对差值同时给出 Bootstrap / Wilcoxon / 配对 t 检验结果。"""
+    if len(d) < 3:
+        return None
+    lo, hi, p_b = bootstrap_ci(d)
+    p_w = float(stats.wilcoxon(d)[1])
+    p_t = float(stats.ttest_1samp(d, 0.0).pvalue)
+    n_pos = int((d > 0).sum())
+    n_neg = int((d < 0).sum())
+    n_zero = int((d == 0).sum())
+    p_sign = (float(stats.binomtest(n_pos, n_pos + n_neg, 0.5).pvalue)
+              if (n_pos + n_neg) > 0 else 1.0)
+    return dict(
+        n=int(len(d)),
+        mean_diff=round(d.mean(), 4),
+        ci_lo=round(lo, 4), ci_hi=round(hi, 4),
+        p_boot=round(p_b, 4), p_wilcoxon=round(p_w, 4), p_ttest=round(p_t, 4),
+        p_sign=round(p_sign, 4),
+        n_positive=n_pos, n_negative=n_neg, n_zero=n_zero,
+        median_diff=round(float(np.median(d)), 4),
+        conclusions_agree=bool((p_b < 0.05) == (p_w < 0.05) == (p_t < 0.05)),
+    )
+
+
+d6 = (m6['pth_6m_t'] - m6['pth_6m_c']).values
+d6_ex = (m6_ex['pth_6m_t'] - m6_ex['pth_6m_c']).values
+R['sensitivity_6m_outlier']['three_methods_with_outlier'] = three_methods(d6)
+R['sensitivity_6m_outlier']['three_methods_excluding_outlier'] = three_methods(d6_ex)
+R['sensitivity_6m_outlier']['mean_t_with'] = round(m6['pth_6m_t'].mean(), 3)
+R['sensitivity_6m_outlier']['sd_t_with'] = round(m6['pth_6m_t'].std(ddof=1), 3)
+R['sensitivity_6m_outlier']['mean_c_with'] = round(m6['pth_6m_c'].mean(), 3)
+R['sensitivity_6m_outlier']['sd_c_with'] = round(m6['pth_6m_c'].std(ddof=1), 3)
+# 剔除极端值后移植组的标准差（即"由X膨胀至Y"中的 X）
+R['sensitivity_6m_outlier']['sd_t_without'] = round(m6_ex['pth_6m_t'].std(ddof=1), 3)
+
+# ---- 逐时点方法一致性登记（供正文"结论一致/不一致"表述有据可依）----
+R['method_agreement'] = {}
+for label, col in TP.items():
+    m = aligned_pairs(col).dropna(subset=['pth_preop_t', 'pth_preop_c'])
+    d = (m[f'{col}_t'] - m[f'{col}_c']).values
+    tm = three_methods(d)
+    if tm:
+        R['method_agreement'][label] = tm
+
+# ---- 亚组三方法一致性 ----
+R['subgroup_method_agreement'] = {}
+for key, label, extra, filt in SUBGROUPS:
+    m = subgroup_pairs(extra, filt)
+    entry = {}
+    for tp, col in [('POD1', 'pth_pod1'), ('2M', 'pth_2m'), ('6M', 'pth_6m')]:
+        mm = m.dropna(subset=[col + '_t', col + '_c'])
+        d = (mm[col + '_t'] - mm[col + '_c']).values
+        tm = three_methods(d)
+        if tm:
+            entry[tp] = tm
+    R['subgroup_method_agreement'][key] = entry
+
 # ============================================================
 # 7. E-value（VanderWeele & Ding 2017，连续结局近似）
 # ============================================================
@@ -300,23 +377,6 @@ R['e_value'] = dict(
 #    说明：此前手稿中的亚组数字来自旧管线硬编码常量，
 #    与统一匹配队列口径不一致；此处统一重算。
 # ============================================================
-def subgroup_pairs(extra_cols, filt=None):
-    cols = ['pair_id', 'pth_preop', 'pth_pod1', 'pth_2m', 'pth_6m'] + extra_cols
-    tt = t_all[cols].dropna(subset=['pth_pod1'])
-    cc = c_all[cols].dropna(subset=['pth_pod1'])
-    m = tt.merge(cc, on='pair_id', suffixes=('_t', '_c'))
-    if filt is not None:
-        m = m.loc[filt(m)]
-    return m
-
-
-SUBGROUPS = [
-    ('lobectomy_only', '单侧甲状腺切除', ['total_thyroidectomy'],
-     lambda m: m['total_thyroidectomy_t'] == 0),
-    ('central_nodes_ge10', '中央区淋巴结清扫≥10枚', ['central_ln_dissect'],
-     lambda m: m['central_ln_dissect_t'] >= 10),
-]
-
 R['subgroup'] = {}
 for key, label, extra, filt in SUBGROUPS:
     m = subgroup_pairs(extra, filt)

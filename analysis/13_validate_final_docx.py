@@ -165,6 +165,10 @@ checks = {
                        and '单一分析脚本' not in full_text
                        and '审计' not in full_text),
     '图表自足化题注': '缩写：' in full_text or '注：' in full_text,
+    '6M方法分歧如实报告': ('Wilcoxon P=0.017' in full_text
+                          and '结论不一致' in full_text),
+    '极端值剔除后三法一致': ('三种方法在剔除该例后结论一致' in full_text),
+    '亚组方法分歧如实报告': ('Wilcoxon检验为P=0.034' in full_text),
 }
 for k, v in checks.items():
     print(f'  {"✓" if v else "✗"} {k}')

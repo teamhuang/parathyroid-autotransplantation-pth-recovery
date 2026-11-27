@@ -400,10 +400,12 @@ def build_tables():
                 '倾向性评分模型的11个协变量'))
 
     # S3 PTH 配对比较
+    AGREE = N['method_agreement']
     s3_rows = []
     for key, lab in [('POD1', '术后第1天'), ('2W', '术后2周'),
                      ('2M', '术后2个月'), ('6M', '术后6个月')]:
         d = N['pth'][key]
+        ag = AGREE.get(key, {})
         s3_rows.append([
             lab, str(d['n']),
             '%s±%.2f' % (d['sd_t_display'].split('±')[0],
@@ -412,11 +414,13 @@ def build_tables():
                           float(d['sd_c_display'].split('±')[1])),
             '%+.3f' % d['mean_diff'], ci(d['ci_lo'], d['ci_hi'], 3),
             p_fmt(d['p_boot']), p_fmt(d['p_wilcoxon']),
-            '%.3f' % d['cohens_d'], '%.2e' % d['shapiro_p']])
+            p_fmt(ag.get('p_ttest')), '%.3f' % d['cohens_d'],
+            '%.2e' % d['shapiro_p'],
+            '是' if ag.get('conclusions_agree', True) else '否'])
     out.append((['时间点', '可评价配对数', '移植组PTH（pg/mL）',
                  '对照组PTH（pg/mL）', '均值差', 'Bootstrap 95%CI',
-                 'Bootstrap P值', 'Wilcoxon P值', "Cohen's d",
-                 'Shapiro-Wilk P值'], s3_rows, 3,
+                 'Bootstrap P值', 'Wilcoxon P值', '配对t检验P值', "Cohen's d",
+                 'Shapiro-Wilk P值', '三方法结论一致'], s3_rows, 3,
                 '各时间点PTH水平的完整配对比较结果'))
 
     # S4 恢复率与良好恢复率
@@ -468,17 +472,20 @@ def build_tables():
             if tp not in g:
                 continue
             d = g[tp]
+            ag = N['subgroup_method_agreement'].get(key, {}).get(tp, {})
             s6_rows.append([
                 en, lab, str(d['n']), '%.2f' % d['mean_t'],
                 '%.2f' % d['mean_c'], '%+.3f' % d['mean_diff'],
                 ci(d['ci_lo'], d['ci_hi'], 3), p_fmt(d['p_boot']),
-                p_fmt(d['p_wilcoxon']), '%.3f' % d['cohens_d']])
+                p_fmt(d['p_wilcoxon']), p_fmt(ag.get('p_ttest')),
+                '%.3f' % d['cohens_d'],
+                '是' if ag.get('conclusions_agree', True) else '否'])
         if '6M_recovery' in g:
             r = g['6M_recovery']
             s6_rows.append([
                 en, '6个月恢复率（%）', str(r['n']), '%.1f' % r['mean_t'],
                 '%.1f' % r['mean_c'], '%+.1f' % r['mean_diff'],
-                ci(r['ci_lo'], r['ci_hi'], 1), p_fmt(r['p_boot']), '—', '—'])
+                ci(r['ci_lo'], r['ci_hi'], 1), p_fmt(r['p_boot']), '—', '—', '—', '—'])
     s6_rows.append([
         '全队列', '术后第1天', str(N['pth']['POD1']['n']),
         '%.2f' % N['pth']['POD1']['mean_t'], '%.2f' % N['pth']['POD1']['mean_c'],
@@ -486,10 +493,13 @@ def build_tables():
         ci(N['pth']['POD1']['ci_lo'], N['pth']['POD1']['ci_hi'], 3),
         p_fmt(N['pth']['POD1']['p_boot']),
         p_fmt(N['pth']['POD1']['p_wilcoxon']),
-        '%.3f' % N['pth']['POD1']['cohens_d']])
+        p_fmt(N['method_agreement']['POD1']['p_ttest']),
+        '%.3f' % N['pth']['POD1']['cohens_d'],
+        '是' if N['method_agreement']['POD1']['conclusions_agree'] else '否'])
     out.append((['亚组', '时间点', '可评价配对数', '移植组', '对照组',
                  '差值', 'Bootstrap 95%CI', 'Bootstrap P值', 'Wilcoxon P值',
-                 "Cohen's d"], s6_rows, 6, '探索性亚组分析完整结果'))
+                 '配对t检验P值', "Cohen's d", '三方法结论一致'],
+                s6_rows, 6, '探索性亚组分析完整结果'))
 
     # S7 Holm 校正明细
     s7_rows = []
@@ -514,23 +524,32 @@ def build_tables():
     # S8 6个月极端值敏感性 + E-value
     ex = N['sensitivity_6m_outlier']
     EV = N['e_value']
+    m_with = ex['three_methods_with_outlier']
+    m_ex = ex['three_methods_excluding_outlier']
     s8_rows = [
-        ['含全部病例', str(ex['n_with']),
-         '%.3f' % ex['mean_t_ex'] if 'mean_t_ex' in ex else '—',
-         '%+.3f' % ex['diff_ex'], ci(ex['ci_lo_ex'], ex['ci_hi_ex'], 3),
-         p_fmt(ex['p_ex']), '—'],
-        ['剔除极端值病例（术后6月PTH=%.1f pg/mL，术前%.1f pg/mL）'
+        ['6个月PTH（含极端值，n=%d）' % m_with['n'], str(m_with['n']),
+         '%.3f' % ex['mean_t_with'], '%+.3f' % m_with['mean_diff'],
+         ci(m_with['ci_lo'], m_with['ci_hi'], 3),
+         p_fmt(m_with['p_boot']), p_fmt(m_with['p_wilcoxon']), p_fmt(m_with['p_ttest']),
+         '是' if m_with['conclusions_agree'] else '否'],
+        ['6个月PTH（剔除极端值，n=%d）' % m_ex['n'], str(m_ex['n']),
+         '%.3f' % ex['mean_t_ex'], '%+.3f' % m_ex['mean_diff'],
+         ci(m_ex['ci_lo'], m_ex['ci_hi'], 3),
+         p_fmt(m_ex['p_boot']), p_fmt(m_ex['p_wilcoxon']), p_fmt(m_ex['p_ttest']),
+         '是' if m_ex['conclusions_agree'] else '否'],
+        ['极端值病例（术后6月PTH=%.1f pg/mL，术前%.1f pg/mL）'
          % (ex['outlier_value'], ex['outlier_preop']),
-         str(ex['n_without']), '%.3f' % ex['mean_t_ex'],
-         '%+.3f' % ex['diff_ex'], ci(ex['ci_lo_ex'], ex['ci_hi_ex'], 3),
-         p_fmt(ex['p_ex']), '—'],
+         '1', '%.3f' % ex['outlier_value'], '—', '—', '—', '—', '—', '—'],
+        ['配对差值方向（剔除极端值后：正差/负差/零）', '—', '—', '—', '—', '—', '—', '—',
+         '%d / %d / %d' % (m_ex['n_positive'], m_ex['n_negative'], m_ex['n_zero'])],
         ['E-value（基于POD1效应，Cohen d=%.3f）' % EV['cohens_d'],
-         '—', '—', '—', '—', '—', '%.3f' % EV['e_value']],
-        ['Rosenbaum Γ 边界（效应消失时点）', '—', '—', '—', '—', '—', '1.7'],
+         '—', '—', '—', '—', '—', '—', '—', '%.3f' % EV['e_value']],
+        ['Rosenbaum Γ 边界（效应消失时点）', '—', '—', '—', '—', '—', '—', '—', '1.7'],
     ]
-    out.append((['分析', '例数', '移植组均值', '差值', '95%CI', 'P值',
-                 'E-value/Γ'], s8_rows, 8,
-                '未测量混杂敏感性与6个月极端值敏感性分析'))
+    out.append((['分析', '例数', '移植组均值', '差值', 'Bootstrap 95%CI',
+                 'Bootstrap P值', 'Wilcoxon P值', '配对t检验P值', '方法间结论一致/备注'],
+                s8_rows, 8,
+                '未测量混杂敏感性与6个月极端值敏感性分析（含三方法并列）'))
 
     # S9 失访分析
     s9_rows = [
