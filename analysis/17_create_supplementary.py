@@ -13,6 +13,10 @@
   补充表 S5  低 PTH 发生率配对比较（McNemar 精确检验）
   补充表 S6  亚组分析完整结果
   补充表 S7  多重比较校正（Holm-Bonferroni）明细
+  补充表 S8  未测量混杂与6个月极端值敏感性分析
+  补充表 S9  失访与脱落偏倚分析
+  补充表 S10 有替换匹配的稳健统计推断复核
+  补充表 S11 进阶推断分析（GEE双聚类、亚组交互、稳健位置与失访校正）
   补充图 S1  患者筛选流程图
 
 输出：甲状旁腺自体移植_论文_补充材料.docx
@@ -49,6 +53,9 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
 N = json.load(open(NUMBERS_JSON, encoding='utf-8'))
+ROBUST = N.get('replacement_robust', {})
+_ADV_PATH = os.path.join(ANALYSIS_DIR, 'advanced_inference.json')
+ADV = json.load(open(_ADV_PATH, encoding='utf-8')) if os.path.exists(_ADV_PATH) else {}
 
 DATA_DIR = os.path.join(REPO_ROOT, 'data')
 SUPP_DIR = os.path.join(FIG_ROOT, 'supplementary')
@@ -384,17 +391,18 @@ def build_tables():
 
     # S2 PS 协变量
     s2_rows = [
-        ['年龄（岁）', '连续变量', '标准化后纳入', '—'],
-        ['性别（女）', '二分类', '0/1', '—'],
-        ['肿瘤直径（cm）', '连续变量', '标准化后纳入', '—'],
-        ['T分期', '序变量', '有序编码', '—'],
-        ['N分期', '序变量', '有序编码', '—'],
-        ['中央区淋巴结清扫数', '连续变量', '标准化后纳入', '—'],
-        ['中央区淋巴结转移', '二分类', '0/1', '—'],
-        ['侧颈淋巴结清扫', '二分类', '0/1', '—'],
-        ['全甲状腺切除', '二分类', '0/1', '—'],
-        ['术前PTH（pg/mL）', '连续变量', '标准化后纳入', '—'],
-        ['术前血钙（mmol/L）', '连续变量', '标准化后纳入', '—'],
+        ['年龄（岁）', '连续变量', '标准化后纳入', '0'],
+        ['性别（女）', '二分类', '0/1', '0'],
+        ['肿瘤直径（cm）', '连续变量', '标准化后纳入', '0'],
+        ['T分期', '序变量', '有序编码', '0'],
+        ['N分期', '序变量', '有序编码', '0'],
+        ['中央区淋巴结清扫数', '连续变量', '标准化后纳入', '0'],
+        ['中央区淋巴结转移', '二分类', '0/1', '0'],
+        ['侧颈淋巴结清扫', '二分类', '0/1', '0'],
+        ['全甲状腺切除', '二分类', '0/1', '0'],
+        ['术前PTH（pg/mL）', '连续变量', '标准化后纳入', '0'],
+        ['术前血钙（mmol/L）', '连续变量', '标准化后纳入',
+         str(C['excluded_missing_covariate'])],
     ]
     out.append((['协变量', '变量类型', '编码方式', '缺失例数'], s2_rows, 2,
                 '倾向性评分模型的11个协变量'))
@@ -514,9 +522,11 @@ def build_tables():
         '恢复率 2M': N['recovery_ratio']['2M']['p_boot'],
     }
     for name in family:
+        pv = N['holm'].get(name)
+        # 注意：P=0.0 是有效值，不可写 (pv or 1)，否则 0.0 被当作假值 → 误判不显著
+        sig = '是' if (pv is not None and pv < 0.05) else '否'
         s7_rows.append([name, p_fmt(raw.get(name)),
-                        p_fmt(N['holm'].get(name)),
-                        '是' if (N['holm'].get(name) or 1) < 0.05 else '否'])
+                        p_fmt(pv), sig])
     out.append((['比较项目', '未校正P值', 'Holm-Bonferroni校正后P值',
                  '校正后是否显著'], s7_rows, 7,
                 '多重比较校正明细（Holm-Bonferroni，家族含7项检验）'))
@@ -551,22 +561,122 @@ def build_tables():
                 s8_rows, 8,
                 '未测量混杂敏感性与6个月极端值敏感性分析（含三方法并列）'))
 
-    # S9 失访分析
+    # S9 失访分析（区分"组内随访率"与"完成者中的组别构成比"两种口径）
     s9_rows = [
-        ['总纳入例数', str(A['total']), '—'],
-        ['完成6个月随访', str(A['completed_6m']), '%.1f%%' % A['pct_completed']],
-        ['失访（未完成6个月随访）', str(A['lost_6m']),
+        ['总例数', str(A['total']), '—', '—'],
+        ['完成6个月随访', str(A['completed_6m']), '—',
+         '%.1f%%' % A['pct_completed']],
+        ['失访（未完成6个月随访）', str(A['lost_6m']), '—',
          '%.1f%%' % (100 - A['pct_completed'])],
-        ['移植组6个月随访率', '—', '%.1f%%' % A['fu_treated_pct']],
-        ['对照组6个月随访率', '—', '%.1f%%' % A['fu_control_pct']],
-        ['肿瘤直径（cm，完成随访 vs 失访）', '—',
+        ['—组内随访率（分母为各组总例数）—', '—', '—', '—'],
+        ['移植组', '%d / %d' % (A['treated_completed'], A['treated_total']),
+         '%d / %d' % (A['treated_lost'], A['treated_total']),
+         '完成%.1f%% / 失访%.1f%%' % (
+             A['treated_completion_rate'], A['treated_loss_rate'])],
+        ['对照组', '%d / %d' % (A['control_completed'], A['control_total']),
+         '%d / %d' % (A['control_lost'], A['control_total']),
+         '完成%.1f%% / 失访%.1f%%' % (
+             A['control_completion_rate'], A['control_loss_rate'])],
+        ['—完成随访者中的组别构成比（非随访率）—', '—', '—', '—'],
+        ['移植组占比', '—', '—', '%.1f%%' % A['composition_treated_pct']],
+        ['对照组占比', '—', '—', '%.1f%%' % A['composition_control_pct']],
+        ['—完成随访者与失访者的基线比较—', '—', '—', '—'],
+        ['肿瘤直径（cm）', '—', '—',
          '%.3f vs %.3f' % (A['tumor_diameter_fu'], A['tumor_diameter_lf'])],
-        ['肿瘤直径 SMD', '—', '%+.3f' % A['smd_tumor']],
-        ['术前PTH（pg/mL，完成随访 vs 失访）', '—',
+        ['肿瘤直径 SMD', '—', '—', '%+.3f' % A['smd_tumor']],
+        ['术前PTH（pg/mL）', '—', '—',
          '%.3f vs %.3f' % (A['pth_preop_fu'], A['pth_preop_lf'])],
-        ['术前PTH SMD', '—', '%+.3f' % A['smd_pth']],
+        ['术前PTH SMD', '—', '—', '%+.3f' % A['smd_pth']],
     ]
-    out.append((['项目', '例数', '数值'], s9_rows, 9, '失访与脱落偏倚分析'))
+    out.append((['项目', '完成随访/组内总数', '失访/组内总数', '数值'],
+                s9_rows, 9, '失访与脱落偏倚分析（含组内随访率与构成比两种口径）'))
+
+    # S10 有替换匹配的稳健推断复核
+    s10_rows = []
+    for tp, lab in [('POD1', '术后第1天'), ('2W', '术后2周'),
+                    ('2M', '术后2个月'), ('6M', '术后6个月')]:
+        v = ROBUST.get(tp)
+        if not v:
+            continue
+        s10_rows.append([
+            lab, str(v['n']), str(v['n_independent_controls']),
+            '%+.3f' % v['mean_diff'],
+            ci(v['naive_pair_boot']['ci_lo'], v['naive_pair_boot']['ci_hi'], 3),
+            p_fmt(v['naive_pair_boot']['p']),
+            ci(v['cluster_boot_ctrl']['ci_lo'], v['cluster_boot_ctrl']['ci_hi'], 3),
+            p_fmt(v['cluster_boot_ctrl']['p']),
+            ci(v['cr1_ctrl']['ci_lo'], v['cr1_ctrl']['ci_hi'], 3),
+            p_fmt(v['cr1_ctrl']['p']),
+            ci(v['cr1_twoway']['ci_lo'], v['cr1_twoway']['ci_hi'], 3),
+            p_fmt(v['cr1_twoway']['p']),
+            p_fmt(v['wilcoxon']['naive_pair_p']),
+            p_fmt(v['wilcoxon']['cluster_level_p']),
+            '%.2f' % v['se_inflation']['cr1_ctrl_vs_naive'],
+        ])
+    out.append((['时间点', '匹配对数', '独立对照数', '均值差',
+                 '常规Bootstrap 95%CI', '常规Bootstrap P值',
+                 '聚类Bootstrap 95%CI', '聚类Bootstrap P值',
+                 'CR1对照聚类 95%CI', 'CR1对照聚类 P值',
+                 'CR1双向聚类 95%CI', 'CR1双向聚类 P值',
+                 '配对Wilcoxon P值', '聚类Wilcoxon P值', 'SE膨胀倍数'],
+                s10_rows, 10, '有替换匹配的稳健统计推断复核'))
+
+    # S11 进阶推断：GEE 双聚类、亚组交互、稳健位置、IPCW、PS重叠
+    s11_rows = []
+    gp = ADV.get('gee_full', {}).get('pair_cluster', {})
+    gpat = ADV.get('gee_full', {}).get('patient_cluster', {})
+    s11_rows.append(['GEE 整体交互（聚类=匹配对）', str(gp.get('n_clusters', '—')),
+                     'Wald χ²=%.3f' % gp['overall_interaction_wald']['chi2'],
+                     p_fmt(gp['overall_interaction_wald']['p']),
+                     '自由度4；交换相关结构'])
+    s11_rows.append(['GEE 整体交互（聚类=患者个体）', str(gpat.get('n_clusters', '—')),
+                     'Wald χ²=%.3f' % gpat['overall_interaction_wald']['chi2'],
+                     p_fmt(gpat['overall_interaction_wald']['p']),
+                     '自由度4；保留重复使用相关结构'])
+    for si in ADV.get('subgroup_interaction', []):
+        s11_rows.append(['亚组交互：%s' % si['subgroup'],
+                         '%d vs %d' % (si['n_sub'], si['n_rest']),
+                         'β=%+.3f' % si['interaction_beta'],
+                         p_fmt(si['interaction_p']),
+                         'POD1差值的亚组间交互（探索性）'])
+    for key, lab in [('with_outlier', '6M稳健位置（含极端值）'),
+                     ('excluding_outlier', '6M稳健位置（剔除极端值）')]:
+        v = ADV.get('robust_location_6m', {}).get(key)
+        if not v:
+            continue
+        s11_rows.append([lab, str(v['n']),
+                         '中位数=%+.3f，HL=%+.3f' % (v['median'], v['hodges_lehmann']),
+                         p_fmt(v['sign_test_p']),
+                         'IQR[%.3f,%.3f]；中位数95%%CI[%.3f,%.3f]'
+                         % (v['q1'], v['q3'], v['bootstrap_median_ci'][0],
+                            v['bootstrap_median_ci'][1])])
+    ip = ADV.get('ipcw_6m', {})
+    if ip:
+        s11_rows.append(['IPCW（6个月失访校正）', str(ip['n']),
+                         '%+.3f → %+.3f' % (ip['unweighted_diff'],
+                                            ip['ipcw_weighted_diff']),
+                         p_fmt(ip['ipcw_p']),
+                         'IPCW 95%%CI[%.3f,%.3f]' % (ip['ipcw_ci'][0],
+                                                     ip['ipcw_ci'][1])])
+    ov = ADV.get('ps_overlap', {})
+    if ov:
+        s11_rows.append(['PS 分布重叠', '—',
+                         '重叠系数=%.3f' % ov['overlap_coefficient'],
+                         '—',
+                         '共同支持区间[%.4f,%.4f]；治疗组覆盖%.1f%%，对照组覆盖%.1f%%'
+                         % (ov['common_support'][0], ov['common_support'][1],
+                            ov['pct_treated_in_common_support'],
+                            ov['pct_control_in_common_support'])])
+    es = ADV.get('effective_sample_size', {})
+    if es:
+        s11_rows.append(['匹配后有效独立样本量', str(es['matched_pairs']),
+                         'Kish有效对照=%.1f' % es['kish_effective_controls'],
+                         '—',
+                         '独立对照%d例；调和有效总量=%.1f；最大复用%d次'
+                         % (es['independent_controls'],
+                            es['harmonic_effective_total'], es['max_reuse'])])
+    out.append((['分析', '例数/聚类数', '效应/统计量', 'P值', '备注'],
+                s11_rows, 11, '进阶推断分析（GEE双聚类、亚组交互、稳健位置与失访校正）'))
 
     return out
 

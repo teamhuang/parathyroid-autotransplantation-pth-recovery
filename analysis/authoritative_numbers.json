@@ -659,13 +659,189 @@
     "completed_6m": 277,
     "lost_6m": 479,
     "pct_completed": 36.6,
-    "fu_treated_pct": 85.9,
-    "fu_control_pct": 14.1,
+    "treated_total": 588,
+    "control_total": 168,
+    "treated_completed": 238,
+    "control_completed": 39,
+    "treated_lost": 350,
+    "control_lost": 129,
+    "treated_completion_rate": 40.5,
+    "control_completion_rate": 23.2,
+    "treated_loss_rate": 59.5,
+    "control_loss_rate": 76.8,
+    "composition_treated_pct": 85.9,
+    "composition_control_pct": 14.1,
     "tumor_diameter_fu": 0.892,
     "tumor_diameter_lf": 1.046,
     "smd_tumor": -0.194,
     "pth_preop_fu": 5.614,
     "pth_preop_lf": 5.191,
     "smd_pth": 0.205
+  },
+  "replacement_robust": {
+    "POD1": {
+      "n": 472,
+      "mean_diff": -0.8159,
+      "n_independent_controls": 112,
+      "n_independent_treated": 466,
+      "naive_pair_boot": {
+        "ci_lo": -1.0634,
+        "ci_hi": -0.5694,
+        "p": 0.0,
+        "se": 0.1258
+      },
+      "cluster_boot_ctrl": {
+        "ci_lo": -1.5618,
+        "ci_hi": -0.1267,
+        "p": 0.0168,
+        "se": 0.3773
+      },
+      "cr1_ctrl": {
+        "se": 0.3951,
+        "ci_lo": -1.5988,
+        "ci_hi": -0.033,
+        "p": 0.04124316894375191,
+        "df": 111
+      },
+      "cr1_twoway": {
+        "se": 0.3963,
+        "ci_lo": -1.6012,
+        "ci_hi": -0.0306,
+        "p": 0.04186071303904105,
+        "df": 111
+      },
+      "wilcoxon": {
+        "naive_pair_p": 0.0,
+        "cluster_level_p": 0.0609,
+        "n_clusters": 112
+      },
+      "se_inflation": {
+        "cluster_boot_vs_naive": 2.999,
+        "cr1_ctrl_vs_naive": 3.14
+      }
+    },
+    "2W": {
+      "n": 347,
+      "mean_diff": -0.2198,
+      "n_independent_controls": 93,
+      "n_independent_treated": 344,
+      "naive_pair_boot": {
+        "ci_lo": -0.4921,
+        "ci_hi": 0.0581,
+        "p": 0.1276,
+        "se": 0.1429
+      },
+      "cluster_boot_ctrl": {
+        "ci_lo": -0.8168,
+        "ci_hi": 0.2883,
+        "p": 0.4476,
+        "se": 0.2842
+      },
+      "cr1_ctrl": {
+        "se": 0.285,
+        "ci_lo": -0.7858,
+        "ci_hi": 0.3463,
+        "p": 0.4426077052672032,
+        "df": 92
+      },
+      "cr1_twoway": {
+        "se": 0.2853,
+        "ci_lo": -0.7864,
+        "ci_hi": 0.3469,
+        "p": 0.44311167916775046,
+        "df": 92
+      },
+      "wilcoxon": {
+        "naive_pair_p": 0.1967,
+        "cluster_level_p": 0.4773,
+        "n_clusters": 93
+      },
+      "se_inflation": {
+        "cluster_boot_vs_naive": 1.989,
+        "cr1_ctrl_vs_naive": 1.995
+      }
+    },
+    "2M": {
+      "n": 253,
+      "mean_diff": -0.1384,
+      "n_independent_controls": 74,
+      "n_independent_treated": 251,
+      "naive_pair_boot": {
+        "ci_lo": -0.5801,
+        "ci_hi": 0.3696,
+        "p": 0.5368,
+        "se": 0.2437
+      },
+      "cluster_boot_ctrl": {
+        "ci_lo": -0.8908,
+        "ci_hi": 0.4949,
+        "p": 0.7156,
+        "se": 0.3591
+      },
+      "cr1_ctrl": {
+        "se": 0.3672,
+        "ci_lo": -0.8703,
+        "ci_hi": 0.5934,
+        "p": 0.7073081007313485,
+        "df": 73
+      },
+      "cr1_twoway": {
+        "se": 0.367,
+        "ci_lo": -0.8699,
+        "ci_hi": 0.5931,
+        "p": 0.7071833586591542,
+        "df": 73
+      },
+      "wilcoxon": {
+        "naive_pair_p": 0.0917,
+        "cluster_level_p": 0.9452,
+        "n_clusters": 74
+      },
+      "se_inflation": {
+        "cluster_boot_vs_naive": 1.473,
+        "cr1_ctrl_vs_naive": 1.507
+      }
+    },
+    "6M": {
+      "n": 64,
+      "mean_diff": -0.2075,
+      "n_independent_controls": 29,
+      "n_independent_treated": 64,
+      "naive_pair_boot": {
+        "ci_lo": -1.361,
+        "ci_hi": 1.4675,
+        "p": 0.694,
+        "se": 0.7319
+      },
+      "cluster_boot_ctrl": {
+        "ci_lo": -1.5434,
+        "ci_hi": 1.5279,
+        "p": 0.708,
+        "se": 0.7838
+      },
+      "cr1_ctrl": {
+        "se": 0.7975,
+        "ci_lo": -1.8411,
+        "ci_hi": 1.4261,
+        "p": 0.7966213489941417,
+        "df": 28
+      },
+      "cr1_twoway": {
+        "se": 0.7975,
+        "ci_lo": -1.8411,
+        "ci_hi": 1.4261,
+        "p": 0.7966213489941417,
+        "df": 28
+      },
+      "wilcoxon": {
+        "naive_pair_p": 0.0174,
+        "cluster_level_p": 0.0529,
+        "n_clusters": 29
+      },
+      "se_inflation": {
+        "cluster_boot_vs_naive": 1.071,
+        "cr1_ctrl_vs_naive": 1.09
+      }
+    }
   }
 }

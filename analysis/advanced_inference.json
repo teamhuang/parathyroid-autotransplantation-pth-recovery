@@ -1,0 +1,229 @@
+{
+  "gee_full": {
+    "pair_cluster": {
+      "cluster": "pair_id",
+      "n_obs": 3729,
+      "n_clusters": 472,
+      "coefficients": {
+        "group": {
+          "beta": -0.1432,
+          "se": 0.1377,
+          "p": 0.2982
+        },
+        "tp1": {
+          "beta": -1.6799,
+          "se": 0.119,
+          "p": 0.0
+        },
+        "tp2": {
+          "beta": -2.1149,
+          "se": 0.1077,
+          "p": 0.0
+        },
+        "tp3": {
+          "beta": -1.0945,
+          "se": 0.1075,
+          "p": 0.0
+        },
+        "tp4": {
+          "beta": -0.5203,
+          "se": 0.1809,
+          "p": 0.004
+        },
+        "gx1": {
+          "beta": -0.6727,
+          "se": 0.1653,
+          "p": 0.0
+        },
+        "gx2": {
+          "beta": -0.048,
+          "se": 0.157,
+          "p": 0.7596
+        },
+        "gx3": {
+          "beta": -0.058,
+          "se": 0.1988,
+          "p": 0.7705
+        },
+        "gx4": {
+          "beta": -0.462,
+          "se": 0.303,
+          "p": 0.1273
+        }
+      },
+      "overall_interaction_wald": {
+        "chi2": 21.8879,
+        "p": 0.000211,
+        "df": 4
+      }
+    },
+    "patient_cluster": {
+      "cluster": "patient",
+      "n_obs": 3729,
+      "n_clusters": 576,
+      "coefficients": {
+        "group": {
+          "beta": -0.0372,
+          "se": 0.2691,
+          "p": 0.89
+        },
+        "tp1": {
+          "beta": -1.6799,
+          "se": 0.4207,
+          "p": 0.0001
+        },
+        "tp2": {
+          "beta": -2.0919,
+          "se": 0.2659,
+          "p": 0.0
+        },
+        "tp3": {
+          "beta": -1.0406,
+          "se": 0.241,
+          "p": 0.0
+        },
+        "tp4": {
+          "beta": -1.0842,
+          "se": 0.391,
+          "p": 0.0056
+        },
+        "gx1": {
+          "beta": -0.6727,
+          "se": 0.433,
+          "p": 0.1203
+        },
+        "gx2": {
+          "beta": -0.0589,
+          "se": 0.2882,
+          "p": 0.838
+        },
+        "gx3": {
+          "beta": -0.0997,
+          "se": 0.2906,
+          "p": 0.7316
+        },
+        "gx4": {
+          "beta": 0.0249,
+          "se": 0.4478,
+          "p": 0.9556
+        }
+      },
+      "overall_interaction_wald": {
+        "chi2": 3.0238,
+        "p": 0.553858,
+        "df": 4
+      }
+    }
+  },
+  "subgroup_interaction": [
+    {
+      "subgroup": "单侧甲状腺切除",
+      "n_sub": 425,
+      "n_rest": 47,
+      "mean_diff_sub": -0.4965,
+      "mean_diff_rest": -3.7043,
+      "interaction_beta": 3.2078,
+      "interaction_se": 0.2872,
+      "interaction_p": 0.0
+    },
+    {
+      "subgroup": "中央区淋巴结清扫≥10枚",
+      "n_sub": 256,
+      "n_rest": 216,
+      "mean_diff_sub": -1.4735,
+      "mean_diff_rest": -0.0366,
+      "interaction_beta": -1.4369,
+      "interaction_se": 0.2456,
+      "interaction_p": 0.0
+    }
+  ],
+  "robust_location_6m": {
+    "with_outlier": {
+      "n": 64,
+      "median": -0.69,
+      "q1": -2.125,
+      "q3": 1.025,
+      "iqr": 3.15,
+      "hodges_lehmann": -0.8,
+      "bootstrap_median_ci": [
+        -1.75,
+        -0.2
+      ],
+      "sign_test_p": 0.0328
+    },
+    "excluding_outlier": {
+      "n": 63,
+      "median": -0.7,
+      "q1": -2.25,
+      "q3": 0.9,
+      "iqr": 3.15,
+      "hodges_lehmann": -0.85,
+      "bootstrap_median_ci": [
+        -1.8,
+        -0.3
+      ],
+      "sign_test_p": 0.0226
+    }
+  },
+  "ipcw_6m": {
+    "n": 64,
+    "completion_model_auc": 0.318,
+    "unweighted_diff": -0.2075,
+    "ipcw_weighted_diff": 0.6058,
+    "ipcw_ci": [
+      -1.0815,
+      3.2108
+    ],
+    "ipcw_p": 0.7184,
+    "weight_range": [
+      0.418,
+      1.949
+    ]
+  },
+  "ps_overlap": {
+    "treated_range": [
+      0.5234,
+      0.9985
+    ],
+    "control_range": [
+      0.3942,
+      0.9587
+    ],
+    "treated_mean": 0.8057,
+    "control_mean": 0.7402,
+    "overlap_coefficient": 0.7434,
+    "common_support": [
+      0.6403,
+      0.8775
+    ],
+    "pct_treated_in_common_support": 75.1,
+    "pct_control_in_common_support": 85.4
+  },
+  "effective_sample_size": {
+    "matched_pairs": 472,
+    "independent_controls": 112,
+    "kish_effective_controls": 47.9,
+    "harmonic_effective_total": 86.9,
+    "max_reuse": 48
+  },
+  "residual_imbalance_adjustment": {
+    "residual_covariates": [
+      "中央区淋巴结清扫数",
+      "侧颈淋巴结清扫",
+      "术前血钙（mmol/L）"
+    ],
+    "note": "对匹配后 SMD>0.1 的协变量在 POD1 结局模型中额外调整（效应为配对差值 ~ 协变量配对差值）"
+  },
+  "no_replacement_matching": {
+    "n_pairs": 135,
+    "caliper": 0.0205,
+    "mean_diff": -0.339,
+    "ci": [
+      -0.72,
+      0.042
+    ],
+    "p_ttest": 0.0809,
+    "p_wilcoxon": 0.0758,
+    "note": "1:1无替换最近邻匹配，卡钳=PS标准差×0.2；用于检验对照重复使用对推断的影响"
+  }
+}

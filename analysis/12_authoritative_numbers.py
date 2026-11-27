@@ -416,13 +416,27 @@ for key, label, extra, filt in SUBGROUPS:
 # ============================================================
 fu = df[df['pth_6m'].notna()]
 lf = df[df['pth_6m'].isna()]
+# 分组随访率（按各自组内分母计算）与完成随访者中的构成比是两个不同口径，
+# 审稿意见指出后者不可称为"随访率"，此处显式区分。
+fu_t_n = int((df['autotransplant'] == 1).sum())
+fu_c_n = int((df['autotransplant'] == 0).sum())
+fu_t_done = int(((df['autotransplant'] == 1) & df['pth_6m'].notna()).sum())
+fu_c_done = int(((df['autotransplant'] == 0) & df['pth_6m'].notna()).sum())
 R['attrition'] = dict(
     total=int(len(df)),
     completed_6m=int(len(fu)),
     lost_6m=int(len(lf)),
     pct_completed=round(len(fu) / len(df) * 100, 1),
-    fu_treated_pct=round((fu['autotransplant'] == 1).mean() * 100, 1),
-    fu_control_pct=round((fu['autotransplant'] == 0).mean() * 100, 1),
+    treated_total=fu_t_n, control_total=fu_c_n,
+    treated_completed=fu_t_done, control_completed=fu_c_done,
+    treated_lost=fu_t_n - fu_t_done, control_lost=fu_c_n - fu_c_done,
+    treated_completion_rate=round(fu_t_done / fu_t_n * 100, 1),
+    control_completion_rate=round(fu_c_done / fu_c_n * 100, 1),
+    treated_loss_rate=round((1 - fu_t_done / fu_t_n) * 100, 1),
+    control_loss_rate=round((1 - fu_c_done / fu_c_n) * 100, 1),
+    # 以下为完成随访者中的组别构成比（非随访率）
+    composition_treated_pct=round((fu['autotransplant'] == 1).mean() * 100, 1),
+    composition_control_pct=round((fu['autotransplant'] == 0).mean() * 100, 1),
     tumor_diameter_fu=round(fu['tumor_diameter'].mean(), 3),
     tumor_diameter_lf=round(lf['tumor_diameter'].mean(), 3),
     smd_tumor=round(smd_continuous(fu['tumor_diameter'].dropna().values,
@@ -436,6 +450,18 @@ R['attrition'] = dict(
 # ============================================================
 # 9. 输出
 # ============================================================
+# ============================================================
+# 9. 有替换匹配的稳健推断复核（来自 19_replacement_inference.py）
+#    审稿意见核心：472 对中对照仅 112 名独立个体（复用最多 48 次），
+#    普通 Bootstrap/Wilcoxon 把复用当独立会低估标准误。
+# ============================================================
+_repl_path = os.path.join(BASE, 'replacement_inference.json')
+if os.path.exists(_repl_path):
+    with open(_repl_path, encoding='utf-8') as _f:
+        R['replacement_robust'] = json.load(_f)
+else:
+    print('警告: replacement_inference.json 不存在，请先运行 19_replacement_inference.py')
+
 with open(OUT, 'w', encoding='utf-8') as f:
     json.dump(R, f, ensure_ascii=False, indent=2)
 

@@ -34,17 +34,17 @@ from scipy import stats
 # ============================================================
 # 0. 路径与常量
 # ============================================================
-import sys
-sys.path.insert(0, os.path.abspath(os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    os.pardir, os.pardir, 'analysis')))
-from paths import (REPO_ROOT, FIG_ROOT, PANEL_DIR, COMBINED_DIR,
-                    SOURCE_DIR, NUMBERS_JSON, MATCHED_CSV)
+BASE = 'F:/甲状腺 龙进/另一篇'
+FIG_ROOT = os.path.join(BASE, 'figures')
+PANEL_DIR = os.path.join(FIG_ROOT, 'panels')
+COMBINED_DIR = os.path.join(FIG_ROOT, 'combined')
+SOURCE_DIR = os.path.join(FIG_ROOT, 'source')
+ANA = os.path.join(BASE, 'analysis')
 
 for d in (PANEL_DIR, COMBINED_DIR, SOURCE_DIR):
     os.makedirs(d, exist_ok=True)
 
-N = json.load(open(NUMBERS_JSON, encoding='utf-8'))
+N = json.load(open(os.path.join(ANA, 'authoritative_numbers.json'), encoding='utf-8'))
 
 # ---------- 字体：Arial（缺失则明确报错，不静默替换） ----------
 try:
@@ -85,7 +85,7 @@ DPI = 600
 # ============================================================
 # 1. 数据载入（严格 pair_id 对齐）
 # ============================================================
-mf = pd.read_csv(MATCHED_CSV)
+mf = pd.read_csv(os.path.join(ANA, 'matched_final.csv'))
 t_all = mf[mf['autotransplant'] == 1]
 c_all = mf[mf['autotransplant'] == 0]
 
@@ -192,6 +192,12 @@ def draw_a(ax):
             va='center', ha='left')
     ax.text(0.205, -0.75, '0.2', color=ORANGE, fontsize=7,
             va='center', ha='left')
+    # 标注匹配后最大 SMD（审稿意见：Love plot 需给出 SMD 数值与参考线）
+    after_max = float(np.max(np.abs(after)))
+    ax.text(0.99, 0.97,
+            'after-matching max SMD = %.3f' % after_max,
+            transform=ax.transAxes, fontsize=6, color=BLUE,
+            ha='right', va='top')
 
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=7)
