@@ -91,7 +91,8 @@
       8,
       9,
       10,
-      11
+      11,
+      12
     ],
     "supplementary_figures_defined": [
       1
@@ -107,7 +108,8 @@
       8,
       9,
       10,
-      11
+      11,
+      12
     ],
     "supplementary_figures_cited_in_main": [
       1
@@ -140,14 +142,8 @@
     ],
     "combined_pdf_present": true,
     "combined_png_present": true,
-    "figure_to_panel_declaration": {
-      "1": "A",
-      "2": "B",
-      "3": "C",
-      "4": "D",
-      "5": "E"
-    },
-    "panel_declaration_complete": true
+    "figure_to_panel_declaration": {},
+    "panel_residue_absent": true
   },
   "captions": {
     "figure_captions_with_bracket_citations": []

@@ -138,7 +138,7 @@ EN_BY_VAR = {
     'central_ln_positive': 'Central node metastasis',
     'lateral_neck_dissection': 'Lateral neck dissection',
     'total_thyroidectomy': 'Total thyroidectomy',
-    'pth_preop_val': 'Preoperative PTH (pg ml-1)',
+    'pth_preop_val': 'Preoperative PTH (pmol/L)',
     'ca_preop_val': 'Preoperative calcium (mmol l-1)',
 }
 # 兼容按中文标签的备用映射
@@ -154,7 +154,7 @@ EN_BY_LABEL = {
     '侧颈淋巴结清扫': 'Lateral neck dissection',
     '侧颈清扫': 'Lateral neck dissection',
     '全甲状腺切除': 'Total thyroidectomy',
-    '术前PTH（pg/mL）': 'Preoperative PTH (pg ml-1)',
+    '术前PTH（pmol/L）': 'Preoperative PTH (pmol/L)',
     '术前血钙（mmol/L）': 'Preoperative calcium (mmol l-1)',
 }
 MISSING_LABELS = []
@@ -250,7 +250,7 @@ def draw_b(ax):
     ax.set_xticks(xs)
     ax.set_xticklabels([p[0] for p in pts], rotation=45, ha='right',
                        rotation_mode='anchor')
-    ax.set_ylabel('Serum PTH (pg ml-1)')
+    ax.set_ylabel('Serum PTH (pmol/L)')
     ax.set_ylim(0, 7.6)
     style_axes(ax, grid_axis='y')
     ax.legend(frameon=False, loc='upper right', fontsize=7,
@@ -322,7 +322,7 @@ def draw_d(ax):
 
     ax.set_xticks(x)
     ax.set_xticklabels(labs, rotation=45, ha='right', rotation_mode='anchor')
-    ax.set_ylabel('Low PTH incidence (<1.6 pg ml-1, %)')
+    ax.set_ylabel('Low PTH incidence (<1.6 pmol/L, %)')
     ax.set_ylim(0, 25)
     style_axes(ax, grid_axis='y')
     ax.legend(frameon=False, loc='upper right', fontsize=7,
@@ -367,7 +367,7 @@ def draw_e(ax):
     ax.set_yticklabels(['%s\n(n=%d pairs)' % (s['label'], s['n'])
                         for s in st], fontsize=7)
     ax.set_ylim(-0.6, len(st) - 0.4)
-    ax.set_xlabel('Mean difference in POD1 PTH (pg ml-1)\n'
+    ax.set_xlabel('Mean difference in POD1 PTH (pmol/L)\n'
                   'Autotransplantation minus control')
     lo_min = min(s['lo'] for s in st)
     hi_max = max(s['hi'] for s in st)

@@ -6,12 +6,9 @@ import pandas as pd
 import numpy as np
 from scipy import stats
 import json
-import os
 
-import sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import ANALYSIS_DIR as BASE, MATCHED_CSV, PREPARED_CSV
-df = pd.read_csv(MATCHED_CSV)
+BASE = 'F:/甲状腺 龙进/另一篇/analysis'
+df = pd.read_csv(f'{BASE}/matched_final.csv')
 
 # ---- 构建成对结构 ----
 treated = df[df['autotransplant'] == 1].copy()
@@ -132,7 +129,7 @@ for label, col in [('POD1', 'pth_pod1'), ('2M', 'pth_2m'), ('6M', 'pth_6m')]:
 
 print()
 print('=' * 78)
-print('4. 低PTH发生率（PTH<1.6 pg/mL）—— McNemar 精确检验')
+print('4. 低PTH发生率（PTH<1.6 pmol/L）—— McNemar 精确检验')
 print('=' * 78)
 low_results = {}
 for label, col in [('POD1', 'pth_pod1'), ('2M', 'pth_2m'), ('6M', 'pth_6m')]:
@@ -205,7 +202,7 @@ print()
 print('=' * 78)
 print('7. 失访分析')
 print('=' * 78)
-full = pd.read_csv(PREPARED_CSV)
+full = pd.read_csv(f'{BASE}/prepared_data.csv')
 print(f'全队列 {len(full)} 例; 有6M随访: {full["pth_6m"].notna().sum()} '
       f'({full["pth_6m"].notna().mean()*100:.1f}%)')
 fu = full[full['pth_6m'].notna()]

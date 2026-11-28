@@ -108,7 +108,7 @@
       "smd_after": -0.081
     },
     {
-      "label": "术前PTH（pg/mL）",
+      "label": "术前PTH（pmol/L）",
       "var": "pth_preop_val",
       "before_t": "5.37±2.10",
       "before_c": "5.31±2.07",

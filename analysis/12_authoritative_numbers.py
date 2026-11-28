@@ -120,7 +120,7 @@ BASELINE_SPEC = [
     ('中央区淋巴结转移', 'central_ln_positive', 'bin'),
     ('侧颈淋巴结清扫', 'lateral_neck_dissection', 'bin'),
     ('全甲状腺切除', 'total_thyroidectomy', 'bin'),
-    ('术前PTH（pg/mL）', 'pth_preop_val', 'cont'),
+    ('术前PTH（pmol/L）', 'pth_preop_val', 'cont'),
     ('术前血钙（mmol/L）', 'ca_preop_val', 'cont'),
 ]
 

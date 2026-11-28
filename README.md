@@ -159,6 +159,10 @@ Inference therefore relies on variance estimators that accommodate repeated
 use (bootstrap with resampling, weighted standard errors, Wilcoxon signed-rank
 tests).
 
+**Units.** All PTH values and differences are reported in pmol/L, the unit used
+by the hospital laboratory (reference interval 1.6–9.5 pmol/L). No unit
+conversion was applied.
+
 **Estimands.** Cohort flow: 756 raw records → 664 eligible → 659 with a
 complete propensity-score covariate set (5 excluded for missing preoperative
 calcium) → 472 matched pairs.

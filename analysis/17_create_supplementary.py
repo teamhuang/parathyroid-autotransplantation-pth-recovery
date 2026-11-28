@@ -407,7 +407,7 @@ def build_tables():
         ['中央区淋巴结转移', '二分类', '0/1', '0'],
         ['侧颈淋巴结清扫', '二分类', '0/1', '0'],
         ['全甲状腺切除', '二分类', '0/1', '0'],
-        ['术前PTH（pg/mL）', '连续变量', '标准化后纳入', '0'],
+        ['术前PTH（pmol/L）', '连续变量', '标准化后纳入', '0'],
         ['术前血钙（mmol/L）', '连续变量', '标准化后纳入',
          str(C['excluded_missing_covariate'])],
     ]
@@ -432,8 +432,8 @@ def build_tables():
             p_fmt(ag.get('p_ttest')), '%.3f' % d['cohens_d'],
             '%.2e' % d['shapiro_p'],
             '是' if ag.get('conclusions_agree', True) else '否'])
-    out.append((['时间点', '可评价配对数', '移植组PTH（pg/mL）',
-                 '对照组PTH（pg/mL）', '均值差', 'Bootstrap 95%CI',
+    out.append((['时间点', '可评价配对数', '移植组PTH（pmol/L）',
+                 '对照组PTH（pmol/L）', '均值差', 'Bootstrap 95%CI',
                  'Bootstrap P值', 'Wilcoxon P值', '配对t检验P值', "Cohen's d",
                  'Shapiro-Wilk P值', '三方法结论一致'], s3_rows, 3,
                 '各时间点PTH水平的完整配对比较结果'))
@@ -573,7 +573,7 @@ def build_tables():
             REV['pth_6m_excluding_outlier_cr1']['cr1']['hi'], 3),
          '—', '—', '—',
          p_fmt(REV['pth_6m_excluding_outlier_cr1']['cr1']['p'])],
-        ['极端值病例（术后6月PTH=%.1f pg/mL，术前%.1f pg/mL）'
+        ['极端值病例（术后6月PTH=%.1f pmol/L，术前%.1f pmol/L）'
          % (ex['outlier_value'], ex['outlier_preop']),
          '1', '%.3f' % ex['outlier_value'], '—', '—', '—', '—', '—', '—'],
         ['配对差值方向（剔除极端值后：正差/负差/零）', '—', '—', '—', '—', '—', '—', '—',
@@ -628,7 +628,7 @@ def build_tables():
         ['肿瘤直径（cm）', '—', '—',
          '%.3f vs %.3f' % (A['tumor_diameter_fu'], A['tumor_diameter_lf'])],
         ['肿瘤直径 SMD', '—', '—', '%+.3f' % A['smd_tumor']],
-        ['术前PTH（pg/mL）', '—', '—',
+        ['术前PTH（pmol/L）', '—', '—',
          '%.3f vs %.3f' % (A['pth_preop_fu'], A['pth_preop_lf'])],
         ['术前PTH SMD', '—', '—', '%+.3f' % A['smd_pth']],
     ]
@@ -756,10 +756,10 @@ def build_tables():
     # S12 二分类与恢复率结局的聚类稳健推断
     s12_rows = []
     s12_labels = [
-        ('pth_POD1', 'POD1 PTH差值（pg/mL）', 3),
-        ('pth_2W', '2周PTH差值（pg/mL）', 3),
-        ('pth_2M', '2个月PTH差值（pg/mL）', 3),
-        ('pth_6M', '6个月PTH差值（pg/mL）', 3),
+        ('pth_POD1', 'POD1 PTH差值（pmol/L）', 3),
+        ('pth_2W', '2周PTH差值（pmol/L）', 3),
+        ('pth_2M', '2个月PTH差值（pmol/L）', 3),
+        ('pth_6M', '6个月PTH差值（pmol/L）', 3),
         ('recovery_POD1', 'POD1恢复率差（百分点）', 1),
         ('recovery_2M', '2个月恢复率差（百分点）', 1),
         ('recovery_6M', '6个月恢复率差（百分点）', 1),
