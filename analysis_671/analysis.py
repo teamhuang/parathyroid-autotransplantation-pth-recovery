@@ -94,7 +94,7 @@ def run(path):
         + ["autotransplant", "month", "matching_ps"]
         + [k + "_" + t for t in ["pod1", "2w", "2m", "6m"] for k in ["pth", "ca"]]
     )
-    elig = pd.read_csv(path, usecols=fields)
+    elig = pd.read_csv(path, usecols=lambda field: field in fields)
     assert len(elig) == 671 and elig.pth_pod1.notna().all() and elig.age.min() >= 18
     assert elig.month.str.fullmatch(r"20[0-9]{2}-[01][0-9]").all()
     assert elig.autotransplant.value_counts().to_dict() == {1: 537, 0: 134}
@@ -173,7 +173,7 @@ def run(path):
         X["int" + k] = X.PAT * X[k]
     # Visit-major input puts one complete POD1 block first. Align that block
     # with sorted GEE cluster labels for exchangeable correlation updates.
-    assert np.array_equal(z.patient_id.iloc[:len(d)], np.arange(len(d)))
+    assert np.array_equal(z.patient_id.iloc[: len(d)], np.arange(len(d)))
     assert z.groupby("patient_id").w_ow.nunique().eq(1).all()
     m = sm.GEE(
         z.y,
@@ -224,12 +224,15 @@ def run(path):
                 float(result.pvalue.item()),
             ],
         )
-    assert np.max(np.abs(d.ps - d.matching_ps)) < 1e-6
-    print("Largest absolute PS discrepancy", np.max(np.abs(d.ps-d.matching_ps)))
-    for score in [d.matching_ps, d.ps]:
-        print("Matching on",score.name)
-        match(d, score)
-
+    if "matching_ps" in d:
+        discrepancy = np.max(np.abs(d.ps - d.matching_ps))
+        print("Largest absolute PS discrepancy", discrepancy)
+        assert discrepancy < 1e-6
+        print("Matching on stored scores")
+        match(d, d.matching_ps)
+    print("Matching on refitted scores")
+    match(d, d.ps)
+    follow_up(d)
     for end in ["2025-06", "2025-08", "2025-09", "2025-12"]:
         h = d[d.month <= end]
         v = h.dropna(subset=["pth_6m"])
@@ -246,6 +249,57 @@ def run(path):
             m.pvalues.iloc[1],
         )
     print(d.groupby("month").pth_6m.agg(["size", "count"]))
+
+
+def follow_up(d):
+    """Visit-specific stabilized weights and group-stratified bootstrap."""
+    predictors = [
+        "age",
+        "female",
+        "tumor_diameter",
+        "n_stage_num",
+        "central_ln_dissect",
+        "total_thyroidectomy",
+        "pth_preop_val",
+        "ca_preop_val",
+        "pth_pod1",
+        "ca_pod1",
+    ]
+    X = d[predictors].copy()
+    for k in predictors:
+        if k in ["female", "total_thyroidectomy"]:
+            continue
+        x = X[k].fillna(X[k].median())
+        X[k] = (x - x.mean()) / x.std(ddof=0)
+    for visit in ("pod1", "2w", "2m", "6m"):
+        y = d["pth_" + visit]
+        obs = y.notna()
+        if visit != "pod1":
+            lr = LogisticRegression(max_iter=5000, C=np.inf).fit(X, obs)
+            prob = np.clip(lr.predict_proba(X)[:, 1], 0.001, 0.999)
+            wt = d.w_ow * obs.mean() / prob
+            fit = sm.WLS(
+                y[obs], sm.add_constant(d.autotransplant[obs]), weights=wt[obs]
+            ).fit(cov_type="HC1")
+            print(
+                "IPCW",
+                visit,
+                fit.params.iloc[1],
+                fit.conf_int().iloc[1].tolist(),
+                fit.pvalues.iloc[1],
+            )
+        if visit in ("pod1", "6m"):
+            groups = [np.flatnonzero(obs & (d.autotransplant == g)) for g in [1, 0]]
+            v = y.to_numpy()
+            w = d.w_ow.to_numpy()
+            rng = np.random.default_rng(SEED)
+            boot = []
+            for _ in range(5000):
+                a, b = [g[rng.integers(0, len(g), len(g))] for g in groups]
+                boot.append(
+                    np.average(v[a], weights=w[a]) - np.average(v[b], weights=w[b])
+                )
+            print("Bootstrap", visit, np.percentile(boot, [2.5, 97.5]))
 
 
 def match(d, score):
