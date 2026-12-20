@@ -1,5 +1,12 @@
 # Parathyroid Autotransplantation and Postoperative PTH Recovery after Endoscopic Thyroidectomy
 
+## Current cohort of 671 adults
+
+See [analysis code and input schema](analysis_671/) for the overlap-weighted analysis. The earlier matching protocol below is archived and does not describe the current cohort.
+
+## Archived matching study
+
+
 Reproduction code for the manuscript
 
 > **腔镜甲状腺手术中甲状旁腺自体移植对术后甲状旁腺激素恢复轨迹的影响**
